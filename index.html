@@ -244,7 +244,7 @@ h1 .number{background:linear-gradient(100deg,#b98e4c 0%,#f6e6bd 38%,#dcbd84 62%,
 .card-body>.edge{position:absolute;inset:0;border-radius:17px;background:linear-gradient(160deg,var(--edge),var(--edge2));transform:translateZ(var(--z))}
 .card-body>.edge:last-of-type{box-shadow:0 30px 44px -16px #000e}
 .card-back{position:absolute;inset:0;border-radius:17px;overflow:hidden;transform:translateZ(-9px) rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff40,inset 2px 2.5px 1px #ffffff66}
-.card-back,.stack-sheet,.card-stage.stack-pending .card-stack::after{background:#201d36 var(--card-back-art,none) center / 100% 100% no-repeat}
+.card-back,.stack-sheet,.card-stage.stack-pending .card-stack::after{background:#0b0708 var(--card-back-art,url('./card-back.jpg')) center / 100% 100% no-repeat}
 .card-inner{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:17px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--ink);background:var(--slab)}
 .card-inner:before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff66,inset 2px 2.5px 1px #ffffffd0,inset -2px -2.5px 2px #0000003a}
 .card-inner:after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
@@ -7212,12 +7212,223 @@ function paperTexture(strength){
   return c.toDataURL();
 }
 function drawCardBack(canvas){
-  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,u=w/100;
-  paintSpace(ctx,w,h,13);
-  ctx.strokeStyle='rgba(225,232,255,.85)';ctx.lineWidth=1.1*u;ctx.strokeRect(5*u,5*u,w-10*u,h-10*u);
-  ctx.strokeStyle='rgba(205,215,255,.35)';ctx.lineWidth=.35*u;ctx.strokeRect(7.4*u,7.4*u,w-14.8*u,h-14.8*u);
-  const g=ctx.createRadialGradient(w/2,h/2,w*.2,w/2,h/2,w*.38);g.addColorStop(0,'rgba(120,190,255,.6)');g.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  drawGlobe2D(ctx,w/2,h/2,w*.26);
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,u=w/100,cx=w/2,cy=h/2;
+  // 1) Obsidian & deep imperial crimson lacquer background
+  const bg=ctx.createRadialGradient(cx,cy,u*8,cx,cy,h*.62);
+  bg.addColorStop(0,'#221010');
+  bg.addColorStop(.42,'#12080a');
+  bg.addColorStop(.82,'#080507');
+  bg.addColorStop(1,'#040304');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+  // Subtle dark silk lattice & gold dust flecks
+  ctx.save();
+  ctx.strokeStyle='rgba(218,176,92,.045)';ctx.lineWidth=.22*u;
+  const step=8*u;
+  for(let d=-h;d<w+h;d+=step){
+    ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+h,h);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(d+h,0);ctx.lineTo(d,h);ctx.stroke();
+  }
+  const rng=randomFor(208,0x5a6731);
+  for(let i=0;i<140;i++){
+    const sx=rng()*w,sy=rng()*h,sr=(.12+rng()*.32)*u;
+    ctx.fillStyle=`rgba(246,214,132,${(.08+rng()*.32).toFixed(2)})`;
+    ctx.beginPath();ctx.arc(sx,sy,sr,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+
+  // Metallic gold gradient helper
+  const goldGrad=(x0,y0,x1,y1)=>{
+    const g=ctx.createLinearGradient(x0,y0,x1,y1);
+    g.addColorStop(0,'#8f6522');
+    g.addColorStop(.25,'#e5c16c');
+    g.addColorStop(.5,'#fff0b8');
+    g.addColorStop(.75,'#d4a243');
+    g.addColorStop(1,'#7a5418');
+    return g;
+  };
+  const frameGold=goldGrad(0,0,w,h);
+
+  // 2) Ornate Han Dynasty double gold lacquer frame + key-fret (回纹) corners
+  ctx.save();
+  ctx.strokeStyle=frameGold;
+  ctx.lineWidth=.95*u;ctx.strokeRect(4.2*u,4.2*u,w-8.4*u,h-8.4*u);
+  ctx.lineWidth=.42*u;ctx.strokeRect(6.2*u,6.2*u,w-12.4*u,h-12.4*u);
+  ctx.lineWidth=.72*u;ctx.strokeRect(11.2*u,11.2*u,w-22.4*u,h-22.4*u);
+  ctx.strokeStyle='rgba(235,196,108,.45)';
+  ctx.lineWidth=.3*u;ctx.strokeRect(12.6*u,12.6*u,w-25.2*u,h-25.2*u);
+
+  // Cloud-scroll fretwork band between outer & inner border
+  ctx.strokeStyle='rgba(229,193,108,.55)';ctx.lineWidth=.42*u;
+  const bandStep=6.2*u;
+  for(let x=14*u;x<=w-14*u;x+=bandStep){
+    for(const y of [8.7*u,h-8.7*u]){
+      ctx.beginPath();ctx.arc(x,y,1.6*u,0,Math.PI);ctx.stroke();
+      ctx.beginPath();ctx.arc(x+bandStep/2,y,1.6*u,Math.PI,TAU);ctx.stroke();
+    }
+  }
+  for(let y=14*u;y<=h-14*u;y+=bandStep){
+    for(const x of [8.7*u,w-8.7*u]){
+      ctx.beginPath();ctx.arc(x,y,1.6*u,-Math.PI/2,Math.PI/2);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y+bandStep/2,1.6*u,Math.PI/2,Math.PI*1.5);ctx.stroke();
+    }
+  }
+
+  // Four corner Huiwen (回纹) square ornaments
+  function drawCornerFret(x,y){
+    ctx.save();ctx.translate(x,y);
+    ctx.fillStyle='#0b0607';ctx.fillRect(-3.6*u,-3.6*u,7.2*u,7.2*u);
+    ctx.strokeStyle=frameGold;ctx.lineWidth=.55*u;
+    ctx.strokeRect(-3.5*u,-3.5*u,7*u,7*u);
+    ctx.strokeRect(-2.1*u,-2.1*u,4.2*u,4.2*u);
+    ctx.fillStyle='#e5c16c';ctx.fillRect(-.85*u,-.85*u,1.7*u,1.7*u);
+    ctx.restore();
+  }
+  drawCornerFret(8.7*u,8.7*u);drawCornerFret(w-8.7*u,8.7*u);
+  drawCornerFret(8.7*u,h-8.7*u);drawCornerFret(w-8.7*u,h-8.7*u);
+
+  // 3) Four inner faction gold seal medallions (魏 蜀 吴 群) + side emblems
+  function drawFactionMedallion(x,y,char){
+    ctx.save();ctx.translate(x,y);
+    const rg=ctx.createRadialGradient(-1.5*u,-1.5*u,.5*u,0,0,6.2*u);
+    rg.addColorStop(0,'#2b1a0c');rg.addColorStop(1,'#0d0708');
+    ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,5.8*u,0,TAU);ctx.fill();
+    ctx.strokeStyle=frameGold;ctx.lineWidth=.65*u;ctx.beginPath();ctx.arc(0,0,5.8*u,0,TAU);ctx.stroke();
+    ctx.lineWidth=.28*u;ctx.beginPath();ctx.arc(0,0,4.6*u,0,TAU);ctx.stroke();
+    ctx.fillStyle='#efd084';
+    ctx.font=`800 ${5.2*u}px "Songti SC","STSong","Noto Serif SC",Archive,serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(char,0,.3*u);
+    ctx.restore();
+  }
+  drawFactionMedallion(22.5*u,25*u,'魏');
+  drawFactionMedallion(w-22.5*u,25*u,'蜀');
+  drawFactionMedallion(22.5*u,h-25*u,'吴');
+  drawFactionMedallion(w-22.5*u,h-25*u,'群');
+
+  // Side miniature medallion accents on border midpoint
+  for(const sx of [8.7*u,w-8.7*u]){
+    ctx.fillStyle='#0c0708';ctx.beginPath();ctx.arc(sx,cy,3.5*u,0,TAU);ctx.fill();
+    ctx.strokeStyle=frameGold;ctx.lineWidth=.55*u;ctx.beginPath();ctx.arc(sx,cy,3.5*u,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.arc(sx,cy,1.6*u,0,TAU);ctx.stroke();
+  }
+
+  // 4) Central celestial golden aura & starburst rays
+  const aura=ctx.createRadialGradient(cx,cy,u*6,cx,cy,u*44);
+  aura.addColorStop(0,'rgba(245,204,110,.34)');
+  aura.addColorStop(.45,'rgba(196,136,42,.12)');
+  aura.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=aura;ctx.fillRect(0,0,w,h);
+
+  ctx.save();ctx.translate(cx,cy);
+  for(let i=0;i<48;i++){
+    const a=i*TAU/48,long=i%2===0;
+    const r0=20*u,r1=(long?39:31)*u;
+    ctx.strokeStyle=long?'rgba(246,214,132,.42)':'rgba(220,175,85,.22)';
+    ctx.lineWidth=(long?.38:.22)*u;
+    ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke();
+  }
+
+  // 5) Twin symmetrical coiled imperial Chinese dragons (双龙戏珠 / 蟠龙纹)
+  function drawDragonHalf(flip){
+    ctx.save();ctx.scale(flip,1);
+    const dg=goldGrad(-34*u,-36*u,0,36*u);
+    // Outer sweeping dragon body S-curve
+    ctx.strokeStyle=dg;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.lineWidth=3.6*u;
+    ctx.beginPath();
+    ctx.moveTo(-6*u,-26*u);
+    ctx.bezierCurveTo(-24*u,-32*u,-34*u,-12*u,-23*u,0);
+    ctx.bezierCurveTo(-13*u,11*u,-33*u,21*u,-18*u,32*u);
+    ctx.bezierCurveTo(-11*u,37*u,-4*u,33*u,-2*u,27*u);
+    ctx.stroke();
+    // Inner luminous spine ridge
+    ctx.strokeStyle='#fff1bc';ctx.lineWidth=.85*u;
+    ctx.beginPath();
+    ctx.moveTo(-6*u,-26*u);
+    ctx.bezierCurveTo(-24*u,-32*u,-34*u,-12*u,-23*u,0);
+    ctx.bezierCurveTo(-13*u,11*u,-33*u,21*u,-18*u,32*u);
+    ctx.stroke();
+    // Dorsal flame fins along the curve
+    const fins=[[-17,-27,-2.2],[-27,-19,-2.8],[-28,-6,-3.2],[-21,6,-2.5],[-25,18,-3.1],[-22,29,-2.4]];
+    ctx.fillStyle='#e5c16c';
+    for(const [fx,fy,ang] of fins){
+      ctx.save();ctx.translate(fx*u,fy*u);ctx.rotate(ang);
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(4.2*u,-1.5*u);ctx.lineTo(2.4*u,1.2*u);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+    // Dragon head & horns facing the flaming pearl
+    ctx.fillStyle=dg;
+    ctx.beginPath();ctx.ellipse(-6.5*u,-25.5*u,4.6*u,2.7*u,-.25,0,TAU);ctx.fill();
+    // Antler horn & mane
+    ctx.strokeStyle='#f7dc8d';ctx.lineWidth=.95*u;
+    ctx.beginPath();ctx.moveTo(-9*u,-27.5*u);ctx.lineTo(-14.5*u,-32.5*u);ctx.moveTo(-11*u,-29.5*u);ctx.lineTo(-10*u,-34*u);ctx.stroke();
+    // Glowing eye
+    ctx.fillStyle='#140808';ctx.beginPath();ctx.arc(-5.4*u,-26.2*u,.75*u,0,TAU);ctx.fill();
+    // Whisker
+    ctx.strokeStyle='rgba(255,235,170,.85)';ctx.lineWidth=.45*u;
+    ctx.beginPath();ctx.moveTo(-2.5*u,-24.8*u);ctx.quadraticCurveTo(-5*u,-20*u,-11*u,-21*u);ctx.stroke();
+    // Auspicious cloud swirls around dragon
+    ctx.strokeStyle='rgba(235,196,108,.65)';ctx.lineWidth=.65*u;
+    for(const [cx0,cy0,r] of [[-29,-12,3.4],[-30,12,3.2],[-13,-35,2.6],[-12,36,2.8]]){
+      ctx.beginPath();ctx.arc(cx0*u,cy0*u,r*u,.2,Math.PI*1.65);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  drawDragonHalf(1);
+  drawDragonHalf(-1);
+
+  // Flaming Dragon Pearl (火珠) above the seal
+  const pearl=ctx.createRadialGradient(-.8*u,-26.8*u,.3*u,0,-26*u,3.4*u);
+  pearl.addColorStop(0,'#fffdf0');pearl.addColorStop(.5,'#f7d06b');pearl.addColorStop(1,'#8c5c12');
+  ctx.fillStyle=pearl;ctx.beginPath();ctx.arc(0,-26*u,3.2*u,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,236,170,.75)';ctx.lineWidth=.5*u;
+  ctx.beginPath();ctx.arc(0,-26*u,4.6*u,0,TAU);ctx.stroke();
+
+  // 6) Centerpiece: Embossed Brushed-Gold Imperial Jade Seal (传国玉玺 · 受命于天 既寿永昌)
+  const sw=30*u,sh=30*u;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4.5*u;ctx.shadowOffsetY=1.2*u;
+  const sealBg=ctx.createLinearGradient(-sw/2,-sh/2,sw/2,sh/2);
+  sealBg.addColorStop(0,'#a6772a');
+  sealBg.addColorStop(.28,'#ecc872');
+  sealBg.addColorStop(.52,'#fff0b5');
+  sealBg.addColorStop(.76,'#cf9c3e');
+  sealBg.addColorStop(1,'#7d5517');
+  ctx.fillStyle=sealBg;
+  ctx.beginPath();ctx.roundRect(-sw/2,-sh/2,sw,sh,2.6*u);ctx.fill();
+  ctx.restore();
+
+  // Inner carved lacquer recess inside the golden seal
+  ctx.strokeStyle='#5c3b0e';ctx.lineWidth=.95*u;
+  ctx.beginPath();ctx.roundRect(-sw/2+1.8*u,-sh/2+1.8*u,sw-3.6*u,sh-3.6*u,1.6*u);ctx.stroke();
+  ctx.fillStyle='#1d1208';
+  ctx.beginPath();ctx.roundRect(-sw/2+2.6*u,-sh/2+2.6*u,sw-5.2*u,sh-5.2*u,1.1*u);ctx.fill();
+  ctx.strokeStyle='#f2d07c';ctx.lineWidth=.45*u;
+  ctx.beginPath();ctx.roundRect(-sw/2+3.4*u,-sh/2+3.4*u,sw-6.8*u,sh-6.8*u,.8*u);ctx.stroke();
+
+  // Classic 8-character Imperial Seal inscription (受命于天 既寿永昌, traditional right-to-left vertical 2 columns)
+  ctx.fillStyle=sealBg;
+  ctx.font=`900 ${5.6*u}px "Songti SC","STSong","Noto Serif SC",Archive,serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const colR=['受','命','于','天'],colL=['既','壽','永','昌'];
+  for(let i=0;i<4;i++){
+    const yy=(-8.4+i*5.6)*u;
+    ctx.fillText(colR[i],5.6*u,yy);
+    ctx.fillText(colL[i],-5.6*u,yy);
+  }
+  // Vertical center divider hairline
+  ctx.strokeStyle='rgba(242,208,124,.35)';ctx.lineWidth=.3*u;
+  ctx.beginPath();ctx.moveTo(0,-10.5*u);ctx.lineTo(0,10.5*u);ctx.stroke();
+
+  // Subtle top & bottom auspicious cloud crests framing the medallion
+  ctx.strokeStyle='rgba(235,196,108,.6)';ctx.lineWidth=.55*u;
+  for(const dir of [-1,1]){
+    ctx.beginPath();ctx.moveTo(-14*u,dir*42*u);ctx.quadraticCurveTo(0,dir*47*u,14*u,dir*42*u);ctx.stroke();
+    ctx.fillStyle='#e5c16c';ctx.beginPath();ctx.arc(0,dir*44.5*u,1.1*u,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
 }
 
 /* ---------- portraits ---------- */
@@ -13376,14 +13587,21 @@ let cardBackArtStarted=false;
 function prepareCardBackArt(){
   if(cardBackArtStarted)return;
   cardBackArtStarted=true;
-  const texture=document.createElement('canvas');
-  texture.width=1440;
-  texture.height=2880;
-  drawCardBack(texture);
-  texture.toBlob(blob=>{
-    if(!blob){cardBackArtStarted=false;return;}
-    cardStage.style.setProperty('--card-back-art',`url(${URL.createObjectURL(blob)})`);
-  });
+  const img=new Image();
+  img.onload=()=>{
+    cardStage.style.setProperty('--card-back-art',"url('./card-back.jpg')");
+  };
+  img.onerror=()=>{
+    const texture=document.createElement('canvas');
+    texture.width=1440;
+    texture.height=2880;
+    drawCardBack(texture);
+    texture.toBlob(blob=>{
+      if(!blob){cardBackArtStarted=false;return;}
+      cardStage.style.setProperty('--card-back-art',`url(${URL.createObjectURL(blob)})`);
+    });
+  };
+  img.src='./card-back.jpg';
 }
 function renderCardStack(total,faceDown=false){
   const hasStack=total>1,behind=hasStack?revealQueue.length:0;
