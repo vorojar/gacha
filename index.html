@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#07070d">
 <meta name="description" content="撕开卡包，从三国群英中抽取你的本命武将。">
-<title>三国全集</title>
-<meta property="og:title" content="三国全集">
+<title>撕开三国</title>
+<meta property="og:title" content="撕开三国">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gacha.bibidu.com/">
 <meta property="og:description" content="撕开卡包，从三国群英中抽取你的本命武将。">
@@ -1308,8 +1308,8 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
 <main>
   <section id="homeView" aria-labelledby="gameTitle">
     <div class="intro">
-      <h1 id="gameTitle"><span class="number">三国</span>全集</h1>
-      <p class="tagline" id="gameTagline">从三国群英中抽取你的本命武将！</p>
+      <h1 id="gameTitle"><span class="number">撕开</span>三国</h1>
+      <p class="tagline" id="gameTagline">0.01mm 极薄手感，一撕抽出你的三国本命！</p>
     </div>
     <div class="level-row" id="levelRow"><b class="level-num" id="levelNum"></b><button type="button" class="level-info" id="levelInfo" aria-label="抽卡几率">i</button><div class="level-bar" id="levelBar" aria-hidden="true"></div><button type="button" class="level-chest" id="levelChest" aria-label="宝箱"><svg viewBox="0 0 32 30" aria-hidden="true"><defs>
 <linearGradient id="chE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f3270"/><stop offset=".6" stop-color="#241c47"/><stop offset="1" stop-color="#140f28"/></linearGradient>
@@ -8197,40 +8197,105 @@ function paintFamousTitle(ctx,title,ink,back){
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
 function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
-  const ctx=canvas.getContext('2d'),s=canvas.width/104,look=packLook(packKey),{name:kindName,kind,family,foil}=look;
+  const ctx=canvas.getContext('2d'),s=canvas.width/104,look=packLook(packKey),{kind}=look;
   ctx.setTransform(s,0,0,s,0,0);
-  // Square Durex condom foil palette per Three Kingdoms pack
-  let c1='#0b4fb3',c2='#061e4a',c3='#083275',accent='#22b8ff',pillFill='#005eb8';
   const baseK=packKey.split(':')[0];
-  if(baseK.startsWith('shu')){c1='#0b6e3f';c2='#052414';c3='#094c2b';accent='#76ff03';pillFill='#0d7a43';}
-  else if(baseK.startsWith('wu')){c1='#a81920';c2='#380609';c3='#6e0d12';accent='#ff5252';pillFill='#b71c1c';}
-  else if(baseK.startsWith('qun')){c1='#1a1c22';c2='#07080a';c3='#111318';accent='#facc15';pillFill='#1e293b';}
-  else if(baseK.startsWith('jin')){c1='#1b4d6e';c2='#071b2b';c3='#0e324a';accent='#38bdf8';pillFill='#0369a1';}
-  else if(baseK==='warrior'){c1='#5b189a';c2='#18052e';c3='#3c096c';accent='#c084fc';pillFill='#6d28d9';}
-  else if(baseK==='strategist'){c1='#1e293b';c2='#060913';c3='#0f172a';accent='#60a5fa';pillFill='#1d4ed8';}
-  else if(baseK==='beauty'){c1='#9d174d';c2='#31071a';c3='#6b0f35';accent='#f472b6';pillFill='#be185d';}
-  else if(baseK==='gold'){c1='#9a6700';c2='#291900';c3='#664200';accent='#fde047';pillFill='#b45309';}
-  else if(baseK==='mega'){c1='#111318';c2='#040507';c3='#0c0e12';accent='#e5e7eb';pillFill='#005eb8';}
-  else if(baseK==='rare'){c1='#2563eb';c2='#0a1d4d';c3='#1d4ed8';accent='#93c5fd';pillFill='#005eb8';}
+
+  // Map each Three Kingdoms pack to one of 7 iconic condom brands + tailored foil palette
+  const BRAND_PRESETS={
+    base:      {brand:'durex',   c1:'#0b4fb3',c2:'#061e4a',c3:'#083275',accent:'#22b8ff',pill:'#005eb8',sub:'CONDOM · 0.01mm',   spec:'0.01mm ULTRA THIN · AIR SERIES'},
+    rare:      {brand:'durex',   c1:'#1d4ed8',c2:'#081744',c3:'#1e3a8a',accent:'#7dd3fc',pill:'#0284c7',sub:'FEATHERLITE · 0.01',spec:'FEATHERLITE ULTIMA · SANGUO'},
+    past:      {brand:'durex',   c1:'#1e3a8a',c2:'#0a0f29',c3:'#312e81',accent:'#a78bfa',pill:'#4f46e5',sub:'DESTINY · 0.01mm',  spec:'PAST LIFE EDITION · 0.01mm'},
+    namesake:  {brand:'durex',   c1:'#0f766e',c2:'#042624',c3:'#115e59',accent:'#5eead4',pill:'#0d9488',sub:'FATE · 0.01mm',     spec:'SANGUO FATE EDITION · 0.01mm'},
+    wei:       {brand:'okamoto', c1:'#161b26',c2:'#05070c',c3:'#0f172a',accent:'#e2e8f0',pill:'#111827',sub:'ZERO ONE · 0.01',   spec:'OKAMOTO 0.01 POLYURETHANE'},
+    weiRare:   {brand:'okamoto', c1:'#1e293b',c2:'#050811',c3:'#172554',accent:'#fbbf24',pill:'#0f172a',sub:'0.01 · L.SIZE',     spec:'OKAMOTO 0.01 RICH LUBRICANT'},
+    strategist:{brand:'okamoto', c1:'#0f172a',c2:'#03050a',c3:'#1e293b',accent:'#38bdf8',pill:'#020617',sub:'0.001 · TACTICAL',  spec:'OKAMOTO ZERO ONE · TACTICS'},
+    shu:       {brand:'jissbon', c1:'#0b6e3f',c2:'#041f12',c3:'#0a4a2b',accent:'#facc15',pill:'#eab308',sub:'ZERO · 003',        spec:'JISSBON ZERO ULTRA THIN 003'},
+    shuRare:   {brand:'jissbon', c1:'#15803d',c2:'#052611',c3:'#166534',accent:'#fde047',pill:'#f59e0b',sub:'ZERO · GOLD 003',   spec:'JISSBON GOLDEN ZERO · SHU'},
+    wu:        {brand:'sagami',  c1:'#a81920',c2:'#360508',c3:'#6e0d12',accent:'#fbbf24',pill:'#b91c1c',sub:'ORIGINAL · 0.01',   spec:'SAGAMI ORIGINAL 0.01 JAPAN'},
+    wuRare:    {brand:'sagami',  c1:'#991b1b',c2:'#260507',c3:'#7f1d1d',accent:'#fde68a',pill:'#dc2626',sub:'ORIGINAL · 0.02',   spec:'SAGAMI ORIGINAL 0.02 PREMIUM'},
+    gold:      {brand:'sagami',  c1:'#a16207',c2:'#261500',c3:'#713f12',accent:'#fef08a',pill:'#ca8a04',sub:'ORIGINAL · 0.01G',  spec:'SAGAMI ORIGINAL GOLD · UR'},
+    qun:       {brand:'trojan',  c1:'#262118',c2:'#090805',c3:'#1c1810',accent:'#facc15',pill:'#b45309',sub:'MAGNUM · XL',       spec:'TROJAN MAGNUM LARGE SIZE'},
+    qunRare:   {brand:'trojan',  c1:'#3b2608',c2:'#0d0802',c3:'#291a05',accent:'#fde047',pill:'#d97706',sub:'MAGNUM · GOLD',     spec:'TROJAN MAGNUM BAREKSIN'},
+    warrior:   {brand:'trojan',  c1:'#4c1485',c2:'#140426',c3:'#2e0b54',accent:'#facc15',pill:'#7c3aed',sub:'MAGNUM · TITAN',    spec:'TROJAN MAGNUM XL · WARRIOR'},
+    beauty:    {brand:'skyn',    c1:'#9d174d',c2:'#290514',c3:'#6b0f35',accent:'#fbcfe8',pill:'#be185d',sub:'ELITE · NON-LATEX', spec:'SKYN ELITE FEEL EVERYTHING'},
+    jin:       {brand:'skyn',    c1:'#1e3a5f',c2:'#071324',c3:'#102a47',accent:'#7dd3fc',pill:'#0369a1',sub:'ORIGINAL · ELITE',  spec:'SKYN POLYISOPRENE · JIN'},
+    mega:      {brand:'lelo',    c1:'#14171f',c2:'#040507',c3:'#0d1017',accent:'#f1f5f9',pill:'#111827',sub:'HEX · 2nm',         spec:'LELO HEX RE-ENGINEERED 10X'},
+  };
+  const cfg=BRAND_PRESETS[baseK]||BRAND_PRESETS.base;
+  const {brand,c1,c2,c3,accent,pill:pillFill,sub:subLabel,spec:specLine}=cfg;
+
   // 1) Base metallic foil body
   const bg=ctx.createLinearGradient(0,0,104,104);
   bg.addColorStop(0,c1);bg.addColorStop(.52,c2);bg.addColorStop(1,c3);
   ctx.fillStyle=bg;ctx.fillRect(0,0,104,104);
 
-  // Diagonal corner graphic sweeps (homage to glossy foil condom wrappers)
+  // Brand-tailored foil graphics & micro-patterns
   ctx.save();
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(44,0);ctx.lineTo(0,44);ctx.closePath();
-  const gTL=ctx.createLinearGradient(0,0,44,44);
-  gTL.addColorStop(0,accent);gTL.addColorStop(1,rgba(accent,.15));
-  ctx.fillStyle=gTL;ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8;
-  ctx.beginPath();ctx.moveTo(46,0);ctx.lineTo(0,46);ctx.stroke();
-
-  ctx.beginPath();ctx.moveTo(104,104);ctx.lineTo(58,104);ctx.lineTo(104,58);ctx.closePath();
-  const gBR=ctx.createLinearGradient(104,104,58,58);
-  gBR.addColorStop(0,accent);gBR.addColorStop(1,rgba(accent,.12));
-  ctx.fillStyle=gBR;ctx.fill();
-  ctx.beginPath();ctx.moveTo(56,104);ctx.lineTo(104,56);ctx.stroke();
+  if(brand==='lelo'){
+    // Subtle hexagonal honeycomb texture (LELO HEX signature)
+    ctx.strokeStyle='rgba(255,255,255,.09)';ctx.lineWidth=.45;
+    const hr=6.5,dx=hr*1.5,dy=hr*Math.sqrt(3);
+    for(let row=-1;row<12;row++){
+      for(let col=-1;col<12;col++){
+        const cx=col*dx+10,cy=row*dy+(col&1?dy/2:0)+10;
+        ctx.beginPath();
+        for(let k=0;k<6;k++){const a=k*Math.PI/3;const px=cx+hr*Math.cos(a),py=cy+hr*Math.sin(a);k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+        ctx.closePath();ctx.stroke();
+      }
+    }
+    // Crisp monochrome diagonal slash (homage to 2nm dark foil)
+    ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(42,0);ctx.lineTo(0,42);ctx.moveTo(104,60);ctx.lineTo(60,104);ctx.stroke();
+  }else if(brand==='jissbon'){
+    // Energetic diagonal yellow/green racing stripes
+    ctx.fillStyle=rgba(accent,.24);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(48,0);ctx.lineTo(0,48);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(104,104);ctx.lineTo(54,104);ctx.lineTo(104,54);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=accent;ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(50,0);ctx.lineTo(0,50);ctx.moveTo(52,104);ctx.lineTo(104,52);ctx.stroke();
+  }else if(brand==='skyn'){
+    // Sleek rose-gold / silver silk ribbon sweep
+    const rib=ctx.createLinearGradient(0,18,104,86);
+    rib.addColorStop(0,'rgba(255,255,255,0)');rib.addColorStop(.5,rgba(accent,.26));rib.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=rib;
+    ctx.beginPath();ctx.moveTo(0,22);ctx.lineTo(104,54);ctx.lineTo(104,76);ctx.lineTo(0,44);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=rgba(accent,.5);ctx.lineWidth=.6;
+    ctx.beginPath();ctx.moveTo(0,22);ctx.lineTo(104,54);ctx.moveTo(0,44);ctx.lineTo(104,76);ctx.stroke();
+  }else if(brand==='okamoto'){
+    // Japanese minimalist hairline frame & subtle corner block
+    ctx.fillStyle=rgba(accent,.14);ctx.fillRect(10,10,84,11);
+    ctx.strokeStyle=rgba(accent,.42);ctx.lineWidth=.55;
+    ctx.strokeRect(13.5,13.5,77,77);
+  }else if(brand==='sagami'){
+    // Subtle Japanese diamond lattice & luxury corner gold bars
+    ctx.strokeStyle=rgba(accent,.15);ctx.lineWidth=.45;
+    for(let d=-80;d<=120;d+=14){
+      ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+104,104);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(d+104,0);ctx.lineTo(d,104);ctx.stroke();
+    }
+    ctx.fillStyle=accent;ctx.fillRect(11,11,82,2.2);ctx.fillRect(11,90.8,82,2.2);
+  }else if(brand==='trojan'){
+    // Bold golden V-chevron & royal border
+    ctx.fillStyle=rgba(accent,.18);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(52,0);ctx.lineTo(0,52);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(104,0);ctx.lineTo(52,0);ctx.lineTo(104,52);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=accent;ctx.lineWidth=.9;
+    ctx.strokeRect(13,13,78,78);
+  }else{
+    // Classic Durex diagonal corner graphic sweeps
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(44,0);ctx.lineTo(0,44);ctx.closePath();
+    const gTL=ctx.createLinearGradient(0,0,44,44);
+    gTL.addColorStop(0,accent);gTL.addColorStop(1,rgba(accent,.15));
+    ctx.fillStyle=gTL;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(46,0);ctx.lineTo(0,46);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(104,104);ctx.lineTo(58,104);ctx.lineTo(104,58);ctx.closePath();
+    const gBR=ctx.createLinearGradient(104,104,58,58);
+    gBR.addColorStop(0,accent);gBR.addColorStop(1,rgba(accent,.12));
+    ctx.fillStyle=gBR;ctx.fill();
+    ctx.beginPath();ctx.moveTo(56,104);ctx.lineTo(104,56);ctx.stroke();
+  }
   ctx.restore();
 
   // Subtle foil sheen & rolled condom circular contour shading
@@ -8255,7 +8320,6 @@ function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
   ctx.fillStyle='rgba(0,0,0,.28)';
   ctx.fillRect(0,0,104,rim);ctx.fillRect(0,104-rim,104,rim);
   ctx.fillRect(0,rim,rim,104-rim*2);ctx.fillRect(104-rim,rim,rim,104-rim*2);
-  // Crisp waffle dots on all 4 sides
   const step=2.45;
   for(let y=1.6;y<103;y+=step){
     for(let x=1.6;x<103;x+=step){
@@ -8264,55 +8328,126 @@ function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
       ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x+.95,y+.95,1.0,1.0);
     }
   }
-  // Inner heat-seal crease border
   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.55;
   ctx.strokeRect(rim,rim,104-rim*2,104-rim*2);
   ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=.5;
   ctx.strokeRect(rim+.6,rim+.6,104-rim*2-1.2,104-rim*2-1.2);
   ctx.restore();
 
-  // Helper: iconic Durex rounded pill logo
-  function drawDurexPill(cx,cy,w,h){
+  // 3) Brand emblem renderers
+  function drawBrandEmblem(cx,cy,scale){
     ctx.save();
-    // Outer soft glow
-    ctx.shadowColor='rgba(0,140,255,.45)';ctx.shadowBlur=4;
-    // White outer rim
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath();ctx.roundRect(cx-w/2-1.2,cy-h/2-1.2,w+2.4,h+2.4,(h+2.4)/2);ctx.fill();
-    ctx.shadowBlur=0;
-    // Royal Durex blue inner gradient
-    const pg=ctx.createLinearGradient(cx,cy-h/2,cx,cy+h/2);
-    pg.addColorStop(0,'#1e88ff');pg.addColorStop(.48,pillFill);pg.addColorStop(1,'#003a8c');
-    ctx.fillStyle=pg;
-    ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();
-    // Glossy top highlight arc inside pill
-    const hg=ctx.createLinearGradient(cx,cy-h/2,cx,cy);
-    hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=hg;
-    ctx.beginPath();ctx.roundRect(cx-w/2+1.2,cy-h/2+.8,w-2.4,h*.46,h/2);ctx.fill();
-    // Crisp inner hairline
-    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=.45;
-    ctx.beginPath();ctx.roundRect(cx-w/2+.7,cy-h/2+.7,w-1.4,h-1.4,(h-1.4)/2);ctx.stroke();
-    // "durex" bold rounded lowercase wordmark
-    ctx.fillStyle='#ffffff';
-    ctx.font=`800 ${h*.64}px -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Helvetica Neue",Arial,sans-serif`;
+    ctx.translate(cx,cy);
+    ctx.scale(scale,scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('durex',cx,cy+h*.03);
-    // Registered mark
-    ctx.font=`700 ${h*.19}px sans-serif`;
-    ctx.fillText('®',cx+w/2+2.6,cy-h*.18);
+    if(brand==='durex'){
+      const w=60,h=21.5;
+      ctx.shadowColor='rgba(0,140,255,.45)';ctx.shadowBlur=4;
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath();ctx.roundRect(-w/2-1.2,-h/2-1.2,w+2.4,h+2.4,(h+2.4)/2);ctx.fill();
+      ctx.shadowBlur=0;
+      const pg=ctx.createLinearGradient(0,-h/2,0,h/2);
+      pg.addColorStop(0,'#1e88ff');pg.addColorStop(.48,pillFill);pg.addColorStop(1,'#003a8c');
+      ctx.fillStyle=pg;
+      ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h/2);ctx.fill();
+      const hg=ctx.createLinearGradient(0,-h/2,0,0);
+      hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=hg;
+      ctx.beginPath();ctx.roundRect(-w/2+1.2,-h/2+.8,w-2.4,h*.46,h/2);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=.45;
+      ctx.beginPath();ctx.roundRect(-w/2+.7,-h/2+.7,w-1.4,h-1.4,(h-1.4)/2);ctx.stroke();
+      ctx.fillStyle='#ffffff';
+      ctx.font='800 13.8px -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('durex',0,.6);
+      ctx.font='700 4.1px sans-serif';
+      ctx.fillText('®',w/2+2.6,-3.8);
+    }else if(brand==='okamoto'){
+      // Japanese minimalist giant "0.01" + sleek "OKAMOTO" bar
+      ctx.fillStyle='#ffffff';
+      ctx.font='900 22px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('0.01',0,-3.5);
+      ctx.fillStyle=accent;
+      ctx.fillRect(-26,7.5,52,.9);
+      ctx.fillStyle='rgba(255,255,255,.94)';
+      ctx.font='800 6.8px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('O K A M O T O',0,12.8);
+    }else if(brand==='jissbon'){
+      // Iconic bold yellow-black JISSBON badge with cool sunglasses smile icon
+      ctx.fillStyle=accent;
+      ctx.beginPath();ctx.roundRect(-30,-10,60,20,4);ctx.fill();
+      ctx.strokeStyle='#111111';ctx.lineWidth=1.1;ctx.stroke();
+      // Mini shades emblem on left
+      ctx.fillStyle='#111111';
+      ctx.beginPath();ctx.arc(-20.5,-1,5.2,0,TAU);ctx.fill();
+      ctx.fillStyle=accent;
+      ctx.fillRect(-24.2,-2.6,3.2,2.1);ctx.fillRect(-20,-2.6,3.2,2.1);
+      ctx.strokeStyle=accent;ctx.lineWidth=.9;
+      ctx.beginPath();ctx.arc(-20.5,0,2.5,.25,Math.PI-.25);ctx.stroke();
+      // Bold wordmark
+      ctx.fillStyle='#111111';
+      ctx.font='900 9.6px -apple-system,BlinkMacSystemFont,"Arial Black",sans-serif';
+      ctx.fillText('JISSBON',7.2,-.4);
+      ctx.font='800 3.8px sans-serif';
+      ctx.fillText('杰士邦 · ZERO',7.2,6.4);
+    }else if(brand==='sagami'){
+      // Luxury Japanese Sagami Original diamond plaque
+      ctx.fillStyle='rgba(255,255,255,.96)';
+      ctx.beginPath();ctx.roundRect(-31,-11,62,22,2.2);ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=1.3;ctx.stroke();
+      ctx.fillStyle='#b91c1c';
+      ctx.font='900 10.6px Georgia,"Times New Roman",serif';
+      ctx.fillText('SAGAMI',0,-3.2);
+      ctx.fillStyle='#111827';
+      ctx.font='700 5.4px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('ORIGINAL  0.01',0,5.8);
+    }else if(brand==='trojan'){
+      // Classic Trojan gold shield + stylized Spartan helmet silhouette + bold serif
+      ctx.fillStyle=accent;
+      // Helmet crest
+      ctx.beginPath();ctx.arc(0,-10.5,6.8,Math.PI,0);ctx.lineTo(5,-6);ctx.lineTo(-5,-6);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#111111';
+      ctx.beginPath();ctx.moveTo(-2.8,-9.2);ctx.lineTo(2.8,-9.2);ctx.lineTo(1.2,-6.5);ctx.lineTo(-1.2,-6.5);ctx.closePath();ctx.fill();
+      // Wordmark banner
+      ctx.fillStyle='#09090b';
+      ctx.fillRect(-31,-4.5,62,15.5);
+      ctx.strokeStyle=accent;ctx.lineWidth=1.1;ctx.strokeRect(-31,-4.5,62,15.5);
+      ctx.fillStyle=accent;
+      ctx.font='900 11.4px Georgia,"Times New Roman",serif';
+      ctx.fillText('TROJAN',0,3.5);
+      ctx.font='700 3.6px sans-serif';
+      ctx.fillText('™',26.5,-.5);
+    }else if(brand==='skyn'){
+      // High-fashion minimalist SKYN wide-tracked serif/sans
+      ctx.fillStyle='#ffffff';
+      ctx.font='300 16.5px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('S K Y N',0,-1.5);
+      ctx.fillStyle=accent;
+      ctx.fillRect(-20,7.5,40,.7);
+      ctx.font='600 4.5px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('FEEL EVERYTHING',0,12);
+    }else if(brand==='lelo'){
+      // High-tech monochrome LELO HEX + 2nm capsule
+      ctx.fillStyle='#ffffff';
+      ctx.font='900 11.5px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('LELO  HEX',0,-4.5);
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=.95;
+      ctx.beginPath();ctx.roundRect(-14,3.5,28,9.5,4.8);ctx.stroke();
+      ctx.fillStyle='#ffffff';
+      ctx.font='800 5.8px "Helvetica Neue",Arial,sans-serif';
+      ctx.fillText('2nm',0,8.4);
+    }
     ctx.restore();
   }
 
   ctx.textBaseline='alphabetic';
   if(back){
-    drawDurexPill(52,33,44,15);
+    drawBrandEmblem(52,34,.78);
     ctx.fillStyle='rgba(255,255,255,.92)';
     ctx.font='750 6.8px Archive,sans-serif';ctx.textAlign='center';
-    ctx.fillText(tr(kind.name),52,55);
-    ctx.fillStyle='rgba(210,235,255,.78)';
-    ctx.font='600 4.2px sans-serif';
-    ctx.fillText('0.01mm ULTRA THIN · 100B EDITION',52,65);
+    ctx.fillText(tr(kind.name),52,55.5);
+    ctx.fillStyle='rgba(220,238,255,.8)';
+    ctx.font='600 4.1px sans-serif';
+    ctx.fillText(specLine,52,65);
     ctx.fillText('100% ELECTRONICALLY TESTED',52,71.5);
     ctx.fillStyle='rgba(255,255,255,.55)';
     ctx.font='600 3.8px monospace';
@@ -8322,34 +8457,33 @@ function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
   }
 
   // Front face: Tear notch indicator on top-left inside seal
-  ctx.fillStyle='rgba(255,255,255,.78)';
+  ctx.fillStyle='rgba(255,255,255,.8)';
   ctx.beginPath();ctx.moveTo(13,12.2);ctx.lineTo(17.5,14.2);ctx.lineTo(13,16.2);ctx.closePath();ctx.fill();
 
   // Top-right card count spec badge (e.g. "1张" / "5张")
   const title=tr(kind.name),count=tr(packCards(packKey)+'张');
   ctx.font='750 5.8px Archive,sans-serif';const cw=ctx.measureText(count).width+5.5;
   ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(91.5-cw,13,cw,9,2.2);ctx.fill();
-  ctx.fillStyle='#003b8e';ctx.textAlign='left';ctx.fillText(count,94.2-cw,19.6);
+  ctx.fillStyle='#111827';ctx.textAlign='left';ctx.fillText(count,94.2-cw,19.6);
 
-  // Main iconic Durex pill emblem
-  drawDurexPill(52,40,60,21.5);
+  // Main brand emblem
+  drawBrandEmblem(52,39.5,1.0);
 
-  // Parody sub-tagline with flanking lines (matching reference "— CONDOM —" layout)
+  // Parody sub-tagline with flanking lines
   ctx.save();
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle=accent;
-  ctx.font='750 4.6px -apple-system,BlinkMacSystemFont,sans-serif';
-  const subLabel='CONDOM · 0.01mm';
+  ctx.font='750 4.5px -apple-system,BlinkMacSystemFont,sans-serif';
   ctx.fillText(subLabel,52,58.2);
   ctx.strokeStyle=rgba(accent,.85);ctx.lineWidth=.55;
-  ctx.beginPath();ctx.moveTo(15,58.2);ctx.lineTo(27.5,58.2);ctx.moveTo(76.5,58.2);ctx.lineTo(89,58.2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(15,58.2);ctx.lineTo(27,58.2);ctx.moveTo(77,58.2);ctx.lineTo(89,58.2);ctx.stroke();
   ctx.restore();
 
-  // Pack name plate (keeps every pack type clearly identifiable)
+  // Pack name plate
   const n=[...title].length;let size=n<=3?8.2:n===4?7.5:n===5?6.8:6;
   ctx.font=`750 ${size}px Archive,sans-serif`;let tw=ctx.measureText(title).width;
   while(tw>66&&size>4.5){size*=.92;ctx.font=`750 ${size}px Archive,sans-serif`;tw=ctx.measureText(title).width;}
-  ctx.fillStyle='rgba(3,10,28,.58)';ctx.beginPath();ctx.roundRect(52-tw/2-5.5,64.2,tw+11,12,3);ctx.fill();
+  ctx.fillStyle='rgba(3,10,28,.62)';ctx.beginPath();ctx.roundRect(52-tw/2-5.5,64.2,tw+11,12,3);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=.45;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(title,52,70.4);
@@ -10124,10 +10258,10 @@ function setLang(code,save=true){
   i18nObserver?.disconnect();i18nRestore();
   LANG=code;document.documentElement.lang=code;
   const heading=byId('gameTitle');
-  heading.firstElementChild.textContent=tr('三国');
-  heading.lastChild.nodeValue=tr('全集');
-  byId('gameTagline').textContent=tr('从三国群英中抽取你的本命武将！');
-  document.title=tr('三国全集');
+  heading.firstElementChild.textContent=tr('撕开');
+  heading.lastChild.nodeValue=tr('三国');
+  byId('gameTagline').textContent=tr('0.01mm 极薄手感，一撕抽出你的三国本命！');
+  document.title=tr('撕开三国');
   if(save)try{localStorage.setItem(LANG_KEY,code);}catch{}
   i18nWatch();
   document.dispatchEvent(new Event('langchange'));
@@ -14750,6 +14884,10 @@ for(const [locale,label] of Object.entries({
     'ko': {"三国": "삼국지 ", "全集": "전집", "三国全集": "삼국지 전집", "从三国群英中抽取你的本命武将！": "삼국지 영웅들 중에서 나만의 장수를 뽑아라!", "三国基础包": "삼국지 기본 팩", "三国稀有包": "삼국지 레어 팩", "三国黄金包": "삼국지 골드 팩", "三国十连包": "삼국지 10연차 팩", "魏国包": "위나라 팩", "稀有魏国包": "레어 위나라 팩", "蜀汉包": "촉한 팩", "稀有蜀汉包": "레어 촉한 팩", "东吴包": "오나라 팩", "稀有东吴包": "레어 오나라 팩", "群雄包": "군웅 팩", "稀有群雄包": "레어 군웅 팩", "西晋包": "서진 팩", "稀有西晋包": "레어 서진 팩", "绝世猛将包": "맹장 팩", "乱世谋士包": "책사 팩", "三国红颜包": "미인 팩", "前世武将包": "전생 무장 팩", "乱世奇缘包": "난세 인연 팩", "汉末三国": "후한 말·삼국시대", "魏国": "위나라", "蜀汉": "촉한", "东吴": "동오", "群雄": "군웅", "西晋": "서진", "测一测你前世是哪位三国人物": "나의 전생 삼국지 영웅은 누구일까?", "随机结缘一位三国乱世人物": "삼국지 난세의 영웅과 인연 맺기", "曹操": "조조", "刘备": "유비", "孙权": "손권", "诸葛亮": "제갈량", "司马懿": "사마의", "司马炎": "사마염", "吕布": "여포", "关羽": "관우", "周瑜": "주유", "赵云": "조운", "曹丕": "조비", "刘协": "유협", "典韦": "전위", "许褚": "허저", "张飞": "장비", "马超": "마초", "黄忠": "황충", "张辽": "장료", "夏侯惇": "하후돈", "夏侯渊": "하후연", "徐晃": "서황", "张郃": "장합", "曹仁": "조인", "郭嘉": "곽가", "荀彧": "순욱", "贾诩": "가후", "庞统": "방통", "法正": "법정", "姜维": "강유", "魏延": "위연", "孙坚": "손견", "孙策": "손책", "陆逊": "육손", "吕蒙": "여몽", "太史慈": "태사자", "甘宁": "감녕", "黄盖": "황개", "鲁肃": "노숙", "貂蝉": "초선", "大乔": "대교", "小乔": "소교", "孙尚香": "손상향", "甄姬": "견희", "蔡文姬": "채문희", "黄月英": "황월영", "曹植": "조식", "邓艾": "등애", "钟会": "종회", "袁绍": "원소", "董卓": "동탁", "张角": "장각", "华佗": "화타", "左慈": "좌자", "文鸯": "문앙", "司马师": "사마사", "司马昭": "사마소", "羊祜": "양호", "杜预": "두예", "荀攸": "순유", "程昱": "정욱", "乐进": "악진", "于禁": "우금", "李典": "이전", "庞德": "방덕", "曹洪": "조홍", "曹真": "조진", "曹休": "조휴", "满宠": "만총", "郝昭": "학소", "文聘": "문빙", "臧霸": "장패", "郭淮": "곽회", "陈群": "진군", "钟繇": "종요", "曹彰": "조창", "曹冲": "조충", "徐庶": "서서", "杨修": "양수", "张春华": "장춘화", "王元姬": "왕원희", "辛宪英": "신헌영", "夏侯霸": "하후패", "陈泰": "진태", "关平": "관평", "关兴": "관흥", "张苞": "장포", "关银屏": "관은병", "马岱": "마대", "王平": "왕평", "廖化": "요화", "周仓": "주창", "孟获": "맹획", "祝融": "축융", "刘禅": "유선", "蒋琬": "장완", "费祎": "비의", "马谡": "마속", "严颜": "엄안", "周泰": "주태", "凌统": "능통", "程普": "정보", "徐盛": "서성", "丁奉": "정봉", "诸葛瑾": "제갈근", "张昭": "장소", "步练师": "보연사", "陆抗": "육항", "袁术": "원술", "公孙瓒": "공손찬", "刘表": "유표", "陈宫": "진궁", "高顺": "고순", "颜良": "안량", "文丑": "문추", "田丰": "전풍", "沮授": "저수", "华雄": "화웅", "李儒": "이유", "司马徽": "사마휘", "吕玲绮": "여령기", "皇甫嵩": "황보숭", "王允": "왕윤", "张绣": "장수", "陈登": "진등", "刘晔": "유엽", "王朗": "왕랑", "华歆": "화흠", "许攸": "허유", "辛毗": "신비", "王双": "왕쌍", "牵招": "견초", "田豫": "전예", "诸葛诞": "제갈탄", "毌丘俭": "관구검", "王基": "왕기", "司马孚": "사마부", "卫瓘": "위관", "曹爽": "조상", "马良": "마량", "董允": "동윤", "简雍": "간옹", "糜竺": "미축", "孙乾": "손건", "张任": "장임", "黄权": "황권", "李严": "이엄", "张翼": "장익", "张嶷": "장의", "刘封": "유봉", "孟达": "맹달", "甘夫人": "감부인", "糜夫人": "미부인", "鲍三娘": "포삼랑", "韩当": "한당", "蒋钦": "장흠", "潘璋": "반장", "朱然": "주연", "顾雍": "고옹", "张纮": "장굉", "虞翻": "우번", "阚泽": "감택", "陈武": "진무", "董袭": "동습", "诸葛恪": "제갈각", "吴国太": "오국태", "纪灵": "기령", "韩遂": "한수", "马腾": "마등", "张鲁": "장로", "刘璋": "유장", "孔融": "공융", "陶谦": "도겸", "卢植": "노식", "朱儁": "주준", "审配": "심배", "胡车儿": "호거아", "于吉": "우길", "潘凤": "반봉", "邢道荣": "형도영", "蒋干": "장간", "夏侯恩": "하후은", "夏侯杰": "하후걸", "淳于琼": "순우경", "俞涉": "유섭", "穆顺": "목순", "武安国": "무안국", "刘度": "유도", "韩馥": "한복", "郭图": "곽도", "逢纪": "봉기", "蔡瑁": "채모", "张允": "장윤", "糜芳": "미방", "傅士仁": "부사인", "范疆": "범강", "张达": "장달", "杨仪": "양의", "黄皓": "황호", "谯周": "초주", "孙皓": "손호", "岑昏": "잠혼", "宋宪": "송헌", "魏续": "위속", "侯成": "후성", "曹豹": "조표", "李傕": "이각", "郭汜": "곽사", "张济": "장제", "樊稠": "번조", "何进": "하진", "丁原": "정원", "张宝": "장보", "张梁": "장량", "管亥": "관해", "邹氏": "추씨", "董白": "동백", "韩德": "한덕", "曹魏": "조위", "三国时代": "삼국시대"},
     'vi': {"三国": "Tam Quốc ", "全集": "Toàn Tập", "三国全集": "Tam Quốc Toàn Tập", "从三国群英中抽取你的本命武将！": "Rút ngay danh tướng Tam Quốc định mệnh của bạn!", "三国基础包": "Gói Cơ Bản", "三国稀有包": "Gói Hiếm", "三国黄金包": "Gói Hoàng Kim", "三国十连包": "Gói 10 Thẻ", "魏国包": "Gói Ngụy", "稀有魏国包": "Gói Ngụy Hiếm", "蜀汉包": "Gói Thục Hán", "稀有蜀汉包": "Gói Thục Hiếm", "东吴包": "Gói Đông Ngô", "稀有东吴包": "Gói Ngô Hiếm", "群雄包": "Gói Quần Hùng", "稀有群雄包": "Gói Quần Hùng Hiếm", "西晋包": "Gói Tây Tấn", "稀有西晋包": "Gói Tây Tấn Hiếm", "绝世猛将包": "Gói Mãnh Tướng", "乱世谋士包": "Gói Mưu Sĩ", "三国红颜包": "Gói Hồng Nhan", "前世武将包": "Gói Tiền Kiếp", "乱世奇缘包": "Gói Kỳ Duyên", "汉末三国": "Cuối Đông Hán - Tam Quốc", "魏国": "Ngụy", "蜀汉": "Thục Hán", "东吴": "Đông Ngô", "群雄": "Quần Hùng", "西晋": "Tây Tấn", "测一测你前世是哪位三国人物": "Xem kiếp trước bạn là danh tướng Tam Quốc nào", "随机结缘一位三国乱世人物": "Kết duyên ngẫu nhiên với nhân vật Tam Quốc", "曹操": "Tào Tháo", "刘备": "Lưu Bị", "孙权": "Tôn Quyền", "诸葛亮": "Gia Cát Lượng", "司马懿": "Tư Mã Ý", "司马炎": "Tư Mã Viêm", "吕布": "Lã Bố", "关羽": "Quan Vũ", "周瑜": "Chu Du", "赵云": "Triệu Vân", "曹丕": "Tào Phi", "刘协": "Lưu Hiệp", "典韦": "Điển Vi", "许褚": "Hứa Chử", "张飞": "Trương Phi", "马超": "Mã Siêu", "黄忠": "Hoàng Trung", "张辽": "Trương Liêu", "夏侯惇": "Hạ Hầu Đôn", "夏侯渊": "Hạ Hầu Uyên", "徐晃": "Từ Hoảng", "张郃": "Trương Cáp", "曹仁": "Tào Nhân", "郭嘉": "Quách Gia", "荀彧": "Tuân Úc", "贾诩": "Giả Hủ", "庞统": "Bàng Thống", "法正": "Pháp Chính", "姜维": "Khương Duy", "魏延": "Ngụy Diên", "孙坚": "Tôn Kiên", "孙策": "Tôn Sách", "陆逊": "Lục Tốn", "吕蒙": "Lã Mông", "太史慈": "Thái Sử Từ", "甘宁": "Cam Ninh", "黄盖": "Hoàng Cái", "鲁肃": "Lỗ Túc", "貂蝉": "Điêu Thuyền", "大乔": "Đại Kiều", "小乔": "Tiểu Kiều", "孙尚香": "Tôn Thượng Hương", "甄姬": "Chân Cơ", "蔡文姬": "Thái Văn Cơ", "黄月英": "Hoàng Nguyệt Anh", "曹植": "Tào Thực", "邓艾": "Đặng Ngải", "钟会": "Chung Hội", "袁绍": "Viên Thiệu", "董卓": "Đổng Trác", "张角": "Trương Giác", "华佗": "Hoa Đà", "左慈": "Tả Từ", "文鸯": "Văn Ương", "司马师": "Tư Mã Sư", "司马昭": "Tư Mã Chiêu", "羊祜": "Dương Hỗ", "杜预": "Đỗ Dự", "荀攸": "Tuân Du", "程昱": "Trình Dục", "乐进": "Nhạc Tiến", "于禁": "Vu Cấm", "李典": "Lý Điển", "庞德": "Bàng Đức", "曹洪": "Tào Hồng", "曹真": "Tào Chân", "曹休": "Tào Hưu", "满宠": "Mãn Sủng", "郝昭": "Hác Chiêu", "文聘": "Văn Sính", "臧霸": "Tang Bá", "郭淮": "Quách Hoài", "陈群": "Trần Quần", "钟繇": "Chung Do", "曹彰": "Tào Chương", "曹冲": "Tào Xung", "徐庶": "Từ Thứ", "杨修": "Dương Tu", "张春华": "Trương Xuân Hoa", "王元姬": "Vương Nguyên Cơ", "辛宪英": "Tân Hiến Anh", "夏侯霸": "Hạ Hầu Bá", "陈泰": "Trần Thái", "关平": "Quan Bình", "关兴": "Quan Hưng", "张苞": "Trương Bào", "关银屏": "Quan Ngân Bình", "马岱": "Mã Đại", "王平": "Vương Bình", "廖化": "Liêu Hóa", "周仓": "Chu Thương", "孟获": "Mạnh Hoạch", "祝融": "Chúc Dung", "刘禅": "Lưu Thiện", "蒋琬": "Tưởng Uyển", "费祎": "Phí Y", "马谡": "Mã Tốc", "严颜": "Nghiêm Nhan", "周泰": "Chu Thái", "凌统": "Lăng Thống", "程普": "Trình Phổ", "徐盛": "Từ Thịnh", "丁奉": "Đinh Phụng", "诸葛瑾": "Gia Cát Cẩn", "张昭": "Trương Chiêu", "步练师": "Bộ Luyện Sư", "陆抗": "Lục Kháng", "袁术": "Viên Thuật", "公孙瓒": "Công Tôn Toản", "刘表": "Lưu Biểu", "陈宫": "Trần Cung", "高顺": "Cao Thuận", "颜良": "Nhan Lương", "文丑": "Văn Xú", "田丰": "Điền Phong", "沮授": "Thư Thụ", "华雄": "Hoa Hùng", "李儒": "Lý Nho", "司马徽": "Tư Mã Huy", "吕玲绮": "Lã Linh Khởi", "皇甫嵩": "Hoàng Phủ Tung", "王允": "Vương Doãn", "张绣": "Trương Tú", "陈登": "Trần Đăng", "刘晔": "Lưu Diệp", "王朗": "Vương Lãng", "华歆": "Hoa Hâm", "许攸": "Hứa Du", "辛毗": "Tân Tỳ", "王双": "Vương Song", "牵招": "Khiên Chiêu", "田豫": "Điền Dự", "诸葛诞": "Gia Cát Đản", "毌丘俭": "Vô Khâu Kiệm", "王基": "Vương Cơ", "司马孚": "Tư Mã Phu", "卫瓘": "Vệ Quán", "曹爽": "Tào Sảng", "马良": "Mã Lương", "董允": "Đổng Doãn", "简雍": "Giản Ung", "糜竺": "Mi Trúc", "孙乾": "Tôn Càn", "张任": "Trương Nhiệm", "黄权": "Hoàng Quyền", "李严": "Lý Nghiêm", "张翼": "Trương Dực", "张嶷": "Trương Nghi", "刘封": "Lưu Phong", "孟达": "Mạnh Đạt", "甘夫人": "Cam Phu Nhân", "糜夫人": "Mi Phu Nhân", "鲍三娘": "Bào Tam Nương", "韩当": "Hàn Đương", "蒋钦": "Tưởng Khâm", "潘璋": "Phan Chương", "朱然": "Chu Nhiên", "顾雍": "Cố Ung", "张纮": "Trương Hoành", "虞翻": "Ngu Phiên", "阚泽": "Hám Trạch", "陈武": "Trần Vũ", "董袭": "Đổng Tập", "诸葛恪": "Gia Cát Khác", "吴国太": "Ngô Quốc Thái", "纪灵": "Kỷ Linh", "韩遂": "Hàn Toại", "马腾": "Mã Đằng", "张鲁": "Trương Lỗ", "刘璋": "Lưu Chương", "孔融": "Khổng Dung", "陶谦": "Đào Khiêm", "卢植": "Lư Thực", "朱儁": "Chu Tuấn", "审配": "Thẩm Phối", "胡车儿": "Hồ Xa Nhi", "于吉": "Vu Cát", "潘凤": "Phan Phụng", "邢道荣": "Hình Đạo Vinh", "蒋干": "Tưởng Cán", "夏侯恩": "Hạ Hầu Ân", "夏侯杰": "Hạ Hầu Kiệt", "淳于琼": "Thuần Vu Quỳnh", "俞涉": "Du Thiệp", "穆顺": "Mục Thuận", "武安国": "Vũ An Quốc", "刘度": "Lưu Độ", "韩馥": "Hàn Phức", "郭图": "Quách Đồ", "逢纪": "Phùng Kỷ", "蔡瑁": "Thái Mạo", "张允": "Trương Doãn", "糜芳": "Mi Phương", "傅士仁": "Phó Sĩ Nhân", "范疆": "Phạm Cương", "张达": "Trương Đạt", "杨仪": "Dương Nghi", "黄皓": "Hoàng Hạo", "谯周": "Tiều Chu", "孙皓": "Tôn Hạo", "岑昏": "Sầm Hôn", "宋宪": "Tống Hiến", "魏续": "Ngụy Tục", "侯成": "Hầu Thành", "曹豹": "Tào Báo", "李傕": "Lý Thôi", "郭汜": "Quách Dĩ", "张济": "Trương Tế", "樊稠": "Phàn Trù", "何进": "Hà Tiến", "丁原": "Đinh Nguyên", "张宝": "Trương Bảo", "张梁": "Trương Lương", "管亥": "Quản Hợi", "邹氏": "Trâu Thị", "董白": "Đổng Bạch", "韩德": "Hàn Đức", "曹魏": "Tào Ngụy", "三国时代": "Thời Tam Quốc"},
   };
+  Object.assign(maps['zh-Hant'], {'撕开':'撕開','三国':'三國','撕开三国':'撕開三國','0.01mm 极薄手感，一撕抽出你的三国本命！':'0.01mm 極薄手感，一撕抽出你的三國本命！'});
+  Object.assign(maps['ja'], {'撕开':'開封・','三国':'三国志','撕开三国':'開封・三国志','0.01mm 极薄手感，一撕抽出你的三国本命！':'0.01mmの極薄パックを破って、推しの三国武将を引こう！'});
+  Object.assign(maps['ko'], {'撕开':'찢어라 ','三国':'삼국지','撕开三国':'찢어라 삼국지','0.01mm 极薄手感，一撕抽出你的三国本命！':'0.01mm 초박형 팩을 뜯어 최애 삼국지 무장을 뽑아라!'});
+  Object.assign(maps['vi'], {'撕开':'Xé Túi ','三国':'Tam Quốc','撕开三国':'Xé Túi Tam Quốc','0.01mm 极薄手感，一撕抽出你的三国本命！':'Xé gói siêu mỏng 0.01mm, rút ngay danh tướng Tam Quốc!'});
   for (const c of SANGUO_ROSTER) NAME_LATIN.delete(c.name);
   for (const [lang, dict] of Object.entries(maps)) {
     if (I18N[lang] && I18N[lang].words) Object.assign(I18N[lang].words, dict);
