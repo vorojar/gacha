@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://vorojar.github.io/gacha/sitemap.xml
+Sitemap: https://gacha.bibidu.com/sitemap.xml
