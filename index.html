@@ -5806,7 +5806,8 @@ function pickSanguoFromPool(pool, weights, ownedIds, rng = Math.random){
   let candidates = pool.filter(c => c.tier === tier);
   if (!candidates.length) candidates = pool;
   const fresh = candidates.filter(c => !ownedIds.has(c.id));
-  const chosen = (fresh.length && rng() < .78 ? fresh : candidates)[Math.floor(rng() * (fresh.length && rng() < .78 ? fresh.length : candidates.length))];
+  const list = (fresh.length && rng() < .85) ? fresh : candidates;
+  const chosen = list[Math.floor(rng() * list.length)];
   return chosen || SANGUO_ROSTER[0];
 }
 
