@@ -9280,36 +9280,105 @@ const isGifted=key=>(save.gifted??[]).includes(key);
 const GIFT_W=600,GIFT_H=800,MARK={x:186,y:470,cell:19,n:12};
 function giftPicture(person,code,displayName=tr(nameOf(person))){
   const c=document.createElement('canvas');c.width=GIFT_W;c.height=GIFT_H;const g=c.getContext('2d');
-  const tier=person.tier,F='system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
-  const TINT=[['#eef1f6','#c7cfdc','#5d6678'],['#8cc4ff','#2f6fe0','#163f99'],['#d2b0ff','#7a3fe0','#3f1a8f'],['#ffe08a','#f39a1c','#9a4e05'],null][tier];
+  const tier=person.tier,F='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  const TINT=[['#f3f5f9','#d8dfe9','#475569'],['#dbeafe','#93c5fd','#1e40af'],['#ede9fe','#c4b5fd','#5b21b6'],['#fef3c7','#fcd34d','#92400e'],null][tier];
   let bg;
-  if(TINT){bg=g.createLinearGradient(0,0,GIFT_W*.4,GIFT_H);bg.addColorStop(0,TINT[0]);bg.addColorStop(1,TINT[1]);}
-  else{bg=g.createLinearGradient(0,0,GIFT_W,GIFT_H);['#ff4f8b','#ffa02e','#ffe03a','#3ddc97','#38a8ff','#a35cff','#ff4f8b'].forEach((c,i,a)=>bg.addColorStop(i/(a.length-1),c));}
+  if(TINT){bg=g.createLinearGradient(0,0,GIFT_W*.35,GIFT_H);bg.addColorStop(0,TINT[0]);bg.addColorStop(1,TINT[1]);}
+  else{bg=g.createLinearGradient(0,0,GIFT_W,GIFT_H);['#7f1d1d','#b45309','#eab308','#be123c','#4c1d95'].forEach((col,i,a)=>bg.addColorStop(i/(a.length-1),col));}
   g.fillStyle=bg;g.fillRect(0,0,GIFT_W,GIFT_H);
-  if(tier>0){ // diagonal sheen bands so the rarity reads at a glance
-    g.save();g.globalAlpha=tier===4?.28:.18;g.fillStyle='#ffffff';
-    for(let i=-3;i<8;i++){g.beginPath();const x=i*120;g.moveTo(x,0);g.lineTo(x+46,0);g.lineTo(x+46-260,GIFT_H);g.lineTo(x-260,GIFT_H);g.closePath();g.fill();}
+  if(tier>0){
+    g.save();g.globalAlpha=tier===4?.22:.16;g.fillStyle='#ffffff';
+    for(let i=-3;i<8;i++){g.beginPath();const x=i*120;g.moveTo(x,0);g.lineTo(x+44,0);g.lineTo(x+44-260,GIFT_H);g.lineTo(x-260,GIFT_H);g.closePath();g.fill();}
     g.restore();
   }
-  const dark=TINT?TINT[2]:'#2a1450',light=tier>0;
-  g.fillStyle=dark;g.fillRect(0,0,GIFT_W,14);g.fillRect(0,GIFT_H-14,GIFT_W,14);
-  const art=document.createElement('canvas');pxPaint(art,pxBuild(person),0);
-  g.fillStyle='#ffffff';g.fillRect(40,36,520,280);
-  g.imageSmoothingEnabled=false;g.drawImage(art,48,44,504,264);
-  g.strokeStyle=dark;g.lineWidth=4;g.strokeRect(46,42,508,268);
-  g.textAlign='center';g.textBaseline='middle';
-  g.shadowColor=light?'#00000055':'transparent';g.shadowBlur=light?6:0;g.shadowOffsetY=light?2:0;
-  g.fillStyle=light?'#ffffff':'#231c3a';g.font=`800 40px ${F}`;g.fillText(displayName,GIFT_W/2,358,500);
-  g.font=`900 30px ${F}`;g.fillText(`${RARITIES[tier].key} · ${person.score}`,GIFT_W/2,408);
-  g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
-  // the mark: a dark frame, then bits (dark = 1)
-  const {x,y,cell,n}=MARK,size=cell*n;
-  g.fillStyle='#ffffff';g.fillRect(x-cell*2,y-cell*2,size+cell*4,size+cell*4);
-  g.fillStyle='#000000';g.fillRect(x-cell,y-cell,size+cell*2,size+cell*2);
-  g.fillStyle='#ffffff';g.fillRect(x,y,size,size);
-  const data=giftSeal.bits(code);g.fillStyle='#000000';
-  for(let i=0;i<n*n;i++){const bit=i<125?data[i]:(i%2);if(bit)g.fillRect(x+i%n*cell,y+Math.floor(i/n)*cell,cell,cell);}
-  g.fillStyle=light?'#ffffff':'#231c3a';g.font='700 21px ui-monospace,Menlo,Consolas,monospace';g.fillText(code,GIFT_W/2,748);
+
+  // Outer card shell
+  const dark=TINT?TINT[2]:'#fde047';
+  const innerBg=tier===4?'rgba(24,8,14,.86)':'rgba(255,253,248,.94)';
+  const ink=tier===4?'#fff7e0':'#1e293b';
+  const subInk=tier===4?'rgba(255,236,195,.78)':'#64748b';
+  g.fillStyle=innerBg;
+  g.beginPath();g.roundRect(24,24,GIFT_W-48,GIFT_H-48,26);g.fill();
+  g.strokeStyle=tier===4?'rgba(253,224,71,.7)':'rgba(15,23,42,.12)';g.lineWidth=3;g.stroke();
+
+  // 1) Top artwork: exact same redesigned Medical Exam portrait header!
+  const art=document.createElement('canvas');art.width=672;art.height=352;
+  portrait(art,person);
+  g.save();
+  g.beginPath();g.roundRect(42,42,516,270,18);g.clip();
+  g.drawImage(art,42,42,516,270);
+  g.restore();
+  g.strokeStyle=tier===4?'rgba(253,224,71,.55)':'rgba(15,23,42,.14)';g.lineWidth=2.5;
+  g.beginPath();g.roundRect(42,42,516,270,18);g.stroke();
+
+  // 2) Rarity badge + Single-line Title + Subtitle
+  const grade=RARITIES[tier].key;
+  const badgeCol=['#64748b','#2563eb','#7c3aed','#d97706','#dc2626'][tier]||'#64748b';
+  g.fillStyle=badgeCol;
+  g.beginPath();g.roundRect(44,332,76,34,10);g.fill();
+  g.fillStyle='#ffffff';g.font=`900 20px ${F}`;g.textAlign='center';g.textBaseline='middle';
+  g.fillText(grade,82,350);
+
+  g.textAlign='left';g.fillStyle=ink;
+  let tSize=34;g.font=`800 ${tSize}px ${F}`;
+  while(g.measureText(displayName).width>420&&tSize>20){tSize-=2;g.font=`800 ${tSize}px ${F}`;}
+  g.fillText(displayName,132,350,422);
+
+  g.fillStyle=subInk;g.font=`600 18px ${F}`;
+  g.fillText('2027 卫生职称 · '+(person.role||'职称备考护身符'),44,390,512);
+
+  // 3) Dual core metrics (预计通过率 + 加持目标分) + progress bar
+  const passBase=[64.5,76.8,87.5,95.4,99.4][tier]??80;
+  const passRate=Math.min(99.9,+(passBase+((person.id*7)%42)/10).toFixed(1));
+  const targetScore=['60分+','68分+','75分+','85分+','92分+'][tier]||'60分+';
+
+  g.fillStyle=tier===4?'rgba(255,240,190,.08)':'rgba(15,23,42,.045)';
+  g.beginPath();g.roundRect(44,414,512,92,16);g.fill();
+  g.strokeStyle=tier===4?'rgba(253,224,71,.22)':'rgba(15,23,42,.08)';g.lineWidth=1.5;g.stroke();
+
+  g.textAlign='center';
+  g.fillStyle=subInk;g.font=`600 16px ${F}`;
+  g.fillText('预计通过率',172,442);
+  g.fillText('加持目标分',428,442);
+  g.fillStyle=tier===4?'#fde047':badgeCol;g.font=`900 30px ${F}`;
+  g.fillText(passRate+'%',172,478);
+  g.fillText(targetScore,428,478);
+  // Divider
+  g.strokeStyle=tier===4?'rgba(255,255,255,.15)':'rgba(15,23,42,.1)';
+  g.beginPath();g.moveTo(300,430);g.lineTo(300,490);g.stroke();
+
+  // Progress bar
+  g.fillStyle=tier===4?'rgba(255,255,255,.14)':'rgba(15,23,42,.1)';
+  g.beginPath();g.roundRect(44,522,512,10,5);g.fill();
+  g.fillStyle=tier===4?'#facc15':badgeCol;
+  g.beginPath();g.roundRect(44,522,512*(passRate/100),10,5);g.fill();
+
+  // 4) Blessing quote box (上岸加持签) with clean multi-line wrap
+  g.fillStyle=tier===4?'rgba(255,235,180,.07)':'rgba(217,119,6,.07)';
+  g.beginPath();g.roundRect(44,550,512,124,16);g.fill();
+  g.fillStyle=tier===4?'#facc15':badgeCol;
+  g.fillRect(44,568,5,88);
+
+  g.textAlign='left';g.fillStyle=tier===4?'#fde68a':badgeCol;g.font=`800 16px ${F}`;
+  g.fillText('上岸加持签',64,578);
+
+  const wishText='「'+(person.wish||'四科稳过，2027 一次拿证！')+'」';
+  g.fillStyle=ink;g.font=`600 20px ${F}`;
+  const maxW=472,lines=[];let cur='';
+  for(const ch of [...wishText]){
+    if(g.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch;}else cur+=ch;
+  }
+  if(cur)lines.push(cur);
+  lines.slice(0,3).forEach((ln,i)=>g.fillText(ln,64,612+i*28));
+
+  // 5) Clean footer: Gift claim code pill (NO fake unscannable QR!)
+  g.fillStyle=tier===4?'rgba(0,0,0,.38)':'rgba(15,23,42,.06)';
+  g.beginPath();g.roundRect(44,694,512,62,14);g.fill();
+  g.textAlign='center';
+  g.fillStyle=ink;g.font='700 19px ui-monospace,Menlo,Consolas,monospace';
+  g.fillText('领取口令：'+code,GIFT_W/2,718);
+  g.fillStyle=subInk;g.font=`600 14px ${F}`;
+  g.fillText('打开「撕开上岸」→ 首页礼物粘贴口令即可领取同款上岸符',GIFT_W/2,742);
   return c;
 }
 // Finds the mark anywhere in a picture (the saved image, a screenshot, a cropped or recompressed copy) and reads its bits.
