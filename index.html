@@ -3735,147 +3735,339 @@ function pxTick(){
 }
 function portrait(canvas,p){
   const ctx=canvas.getContext('2d'),w=canvas.width||672,h=canvas.height||352,u=w/100;
-  const sg=p._sg||SANGUO_BY_ID.get(p.id)||{faction:'nurse',cat:'skill',tier:p.tier||0};
-  const fac=sg.faction||'nurse',tier=p.tier??sg.tier??0;
-  const rng=randomFor(p.id||500001,0x9e3779b9);
+  const id=p.id||500001,tier=p.tier??0,rng=randomFor(id,0x9e3779b9);
 
-  // 1) Theme palettes tailored to Medical Exam & Clinical Identity
-  const THEMES={
-    legend:  {bg0:'#5e111b',bg1:'#2d060c',bg2:'#120205',acc:'#fde047',glow:'rgba(253,224,71,.34)',tag:'2027 考神殿'},
-    nurse:   {bg0:'#0f766e',bg1:'#064e3b',bg2:'#02241f',acc:'#5eead4',glow:'rgba(94,234,212,.30)',tag:'护理考区'},
-    doc:     {bg0:'#1e40af',bg1:'#172554',bg2:'#090f26',acc:'#93c5fd',glow:'rgba(147,197,253,.30)',tag:'临床考区'},
-    subject: {bg0:'#9a3412',bg1:'#5c1d0c',bg2:'#240a04',acc:'#fcd34d',glow:'rgba(252,211,77,.32)',tag:'四科稳过'},
-    night:   {bg0:'#1e1b4b',bg1:'#0f172a',bg2:'#050814',acc:'#fbbf24',glow:'rgba(251,191,36,.30)',tag:'夜班玄学'},
+  // Map every single one of the 67 cards to a bespoke illustrated scene + tailored palette!
+  const CARD_ART={
+    500001:{s:'redbook',  bg:['#7f1d1d','#450a0a','#180205'],acc:'#fde047',tag:'2027 红本'},
+    500002:{s:'redbook',  bg:['#881337','#4c0519','#1c020a'],acc:'#fcd34d',tag:'主管护师红本'},
+    500003:{s:'redbook',  bg:['#78350f','#451a03','#1a0901'],acc:'#fef08a',tag:'主任医师红本'},
+    500004:{s:'lantern',  bg:['#1e3a5f','#0f1f3d','#050b1a'],acc:'#fde68a',tag:'提灯考神'},
+    500005:{s:'scroll',   bg:['#115e59','#063d39','#021c1a'],acc:'#fcd34d',tag:'医圣真传'},
+    500006:{s:'blossom',  bg:['#831843','#4a0d26','#1c040e'],acc:'#fbcfe8',tag:'万婴之母'},
+    500007:{s:'nightwin', bg:['#1e1b4b','#0f172a','#040712'],acc:'#fde68a',tag:'绝对平安夜'},
+    500008:{s:'computer', bg:['#312e81','#1e1b4b','#09071c'],acc:'#4ade80',tag:'人机蒙神'},
+
+    500009:{s:'medal',    bg:['#0f766e','#064e3b','#02241c'],acc:'#fcd34d',tag:'副高护师'},
+    500010:{s:'medal',    bg:['#0369a1','#0c4a6e','#041d2e'],acc:'#7dd3fc',tag:'护师上岸'},
+    500011:{s:'medal',    bg:['#1d4ed8','#1e3a8a','#0a1538'],acc:'#93c5fd',tag:'主治通关'},
+    500012:{s:'clipboard',bg:['#3730a3','#1e1b4b','#0a0921'],acc:'#a5b4fc',tag:'副高满分'},
+    500013:{s:'syringe',  bg:['#0e7490','#155e75','#062633'],acc:'#67e8f9',tag:'一针见血'},
+    500014:{s:'radar',    bg:['#065f46','#064e3b','#022118'],acc:'#34d399',tag:'ICU 铁人'},
+    500015:{s:'radar',    bg:['#1d4ed8','#172554','#080e24'],acc:'#60a5fa',tag:'三查七对'},
+    500016:{s:'lightning',bg:['#9a3412','#5c1d0c','#240a04'],acc:'#fdba74',tag:'急诊速答'},
+    500017:{s:'koi',      bg:['#0f766e','#115e59','#042927'],acc:'#fb7185',tag:'产房锦鲤'},
+    500018:{s:'calendar', bg:['#be185d','#831843','#38081c'],acc:'#fbcfe8',tag:'连休三天'},
+    500019:{s:'orlamp',   bg:['#1e3a8a','#0f172a','#050914'],acc:'#38bdf8',tag:'主刀神手'},
+    500020:{s:'ecg',      bg:['#0f172a','#0b1329','#03060f'],acc:'#4ade80',tag:'大内科王'},
+    500021:{s:'notebook', bg:['#92400e','#5c2608','#240e02'],acc:'#fde047',tag:'原题重现'},
+    500022:{s:'orlamp',   bg:['#0f766e','#083344','#021720'],acc:'#5eead4',tag:'手术室管家'},
+    500023:{s:'medal',    bg:['#4338ca','#312e81','#121038'],acc:'#fde68a',tag:'双喜临门'},
+    500024:{s:'pediatric',bg:['#0284c7','#0369a1','#082f49'],acc:'#fde047',tag:'儿科宝藏'},
+
+    500025:{s:'sub_base', bg:['#991b1b','#5c1111','#240505'],acc:'#fde047',tag:'科目一 · 基础'},
+    500026:{s:'sub_rel',  bg:['#1e40af','#172554','#070e26'],acc:'#93c5fd',tag:'科目二 · 相关'},
+    500027:{s:'sub_pro',  bg:['#9a3412','#5c1d0c','#260b04'],acc:'#fcd34d',tag:'科目三 · 专业'},
+    500028:{s:'sub_prac', bg:['#6b21a8','#3b0764','#170329'],acc:'#e9d5ff',tag:'科目四 · 实践'},
+    500029:{s:'notebook', bg:['#7c2d12','#431407','#1c0702'],acc:'#fdba74',tag:'高频口诀'},
+    500030:{s:'capsules', bg:['#0f766e','#134e4a','#042422'],acc:'#5eead4',tag:'药理精准'},
+    500031:{s:'ecg',      bg:['#064e3b','#022c22','#01140f'],acc:'#4ade80',tag:'心电秒杀'},
+    500032:{s:'lab',      bg:['#1e3a8a','#172554','#080e26'],acc:'#38bdf8',tag:'酸碱平衡'},
+    500033:{s:'capsules', bg:['#0369a1','#075985','#042438'],acc:'#7dd3fc',tag:'院感满分'},
+    500034:{s:'lightning',bg:['#6d28d9','#4c1d95','#1c093d'],acc:'#facc15',tag:'直觉全对'},
+    500035:{s:'notebook', bg:['#047857','#064e3b','#022118'],acc:'#6ee7b7',tag:'错题清零'},
+    500036:{s:'computer', bg:['#0e7490','#164e63','#06222c'],acc:'#34d399',tag:'正确率 85+'},
+    500037:{s:'computer', bg:['#0284c7','#0c4a6e','#051d2e'],acc:'#bae6fd',tag:'考场舒适'},
+    500038:{s:'lab',      bg:['#3730a3','#1e1b4b','#0b0924'],acc:'#c4b5fd',tag:'检验词典'},
+    500039:{s:'pediatric',bg:['#9d174d','#500724','#21030f'],acc:'#fbcfe8',tag:'妇产满分'},
+    500040:{s:'clipboard',bg:['#1d4ed8','#1e3a8a','#091333'],acc:'#93c5fd',tag:'主诉一眼抓'},
+
+    500041:{s:'nightwin', bg:['#1e293b','#0f172a','#040812'],acc:'#fbbf24',tag:'夜班刷题'},
+    500042:{s:'coffee',   bg:['#451a03','#270f02','#120601'],acc:'#f59e0b',tag:'冰美式续命'},
+    500043:{s:'sunset',   bg:['#9a3412','#7c2d12','#2e1065'],acc:'#fde68a',tag:'准点交班'},
+    500044:{s:'clipboard',bg:['#0f766e','#064e3b','#022119'],acc:'#6ee7b7',tag:'零返修'},
+    500045:{s:'milktea',  bg:['#92400e','#5c280a','#261004'],acc:'#fde68a',tag:'科室奶茶'},
+    500046:{s:'blossom',  bg:['#0e7490','#083344','#031924'],acc:'#a5f3fc',tag:'病房和谐'},
+    500047:{s:'computer', bg:['#047857','#065f46','#02261c'],acc:'#fde047',tag:'突破 65 分'},
+    500048:{s:'lantern',  bg:['#312e81','#1e1b4b','#09081c'],acc:'#fde68a',tag:'夜学清醒'},
+    500049:{s:'sunset',   bg:['#1d4ed8','#1e3a8a','#312e81'],acc:'#fcd34d',tag:'通勤刷卷'},
+    500050:{s:'koi',      bg:['#be185d','#831843','#36071c'],acc:'#fde68a',tag:'考友抽背'},
+    500051:{s:'syringe',  bg:['#0284c7','#075985','#042438'],acc:'#7dd3fc',tag:'静配丝滑'},
+    500052:{s:'calendar', bg:['#1e40af','#172554','#070e26'],acc:'#93c5fd',tag:'周末闭关'},
+    500053:{s:'notebook', bg:['#5b21b6','#3b0764','#18032b'],acc:'#ddd6fe',tag:'记忆曲线'},
+    500054:{s:'notebook', bg:['#0f766e','#115e59','#042624'],acc:'#fde047',tag:'荧光笔记'},
+    500055:{s:'milktea',  bg:['#9a3412','#5c1d0c','#260b04'],acc:'#fed7aa',tag:'干饭回血'},
+
+    500056:{s:'radar',    bg:['#0369a1','#0c4a6e','#051f30'],acc:'#7dd3fc',tag:'状态在线'},
+    500057:{s:'sub_base', bg:['#047857','#064e3b','#022118'],acc:'#a7f3d0',tag:'基础稳拿'},
+    500058:{s:'syringe',  bg:['#0f766e','#134e4a','#042422'],acc:'#5eead4',tag:'顺手十题'},
+    500059:{s:'clipboard',bg:['#1e40af','#1e3a8a','#081230'],acc:'#93c5fd',tag:'审题细心'},
+    500060:{s:'coffee',   bg:['#312e81','#1e1b4b','#0a081f'],acc:'#fcd34d',tag:'听课专注'},
+    500061:{s:'notebook', bg:['#0e7490','#155e75','#062633'],acc:'#67e8f9',tag:'背完一页'},
+    500062:{s:'lab',      bg:['#065f46','#064e3b','#022118'],acc:'#6ee7b7',tag:'正常值熟'},
+    500063:{s:'capsules', bg:['#4338ca','#312e81','#121038'],acc:'#a5b4fc',tag:'药理清晰'},
+    500064:{s:'blossom',  bg:['#0f766e','#083344','#031822'],acc:'#99f6e4',tag:'心态稳稳'},
+    500065:{s:'nightwin', bg:['#1e3a5f','#0f172a','#040812'],acc:'#bae6fd',tag:'好觉回血'},
+    500066:{s:'clipboard',bg:['#7c2d12','#431407','#1c0702'],acc:'#fcd34d',tag:'错题减一'},
+    500067:{s:'medal',    bg:['#9a3412','#7c2d12','#290e04'],acc:'#fde047',tag:'每日打卡'},
   };
-  const th=tier===4?THEMES.legend:(THEMES[fac]||THEMES.nurse);
+  const spec=CARD_ART[id]||{s:'medal',bg:['#0f766e','#064e3b','#02241f'],acc:'#5eead4',tag:'2027 考运'};
+  const [b0,b1,b2]=spec.bg,acc=spec.acc;
 
-  // Rich radial studio backdrop
-  const bg=ctx.createRadialGradient(w*.5,h*.45,u*4,w*.5,h*.5,w*.68);
-  bg.addColorStop(0,th.bg0);bg.addColorStop(.55,th.bg1);bg.addColorStop(1,th.bg2);
+  // Backdrop gradient
+  const bg=ctx.createRadialGradient(w*.5,h*.44,u*3,w*.5,h*.5,w*.68);
+  bg.addColorStop(0,b0);bg.addColorStop(.58,b1);bg.addColorStop(1,b2);
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
 
-  // Subtle decorative background geometry
-  ctx.save();
-  if(fac==='doc'){
-    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.22*u;
-    for(let x=0;x<w;x+=6*u){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-    for(let y=0;y<h;y+=6*u){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-  }else if(fac==='subject'){
-    // Subtle exam paper ruled lines
-    ctx.strokeStyle='rgba(255,235,190,.07)';ctx.lineWidth=.2*u;
-    for(let y=8*u;y<h;y+=5.2*u){ctx.beginPath();ctx.moveTo(4*u,y);ctx.lineTo(w-4*u,y);ctx.stroke();}
-  }else if(fac==='night'){
-    // Starry hospital night sky
-    for(let i=0;i<42;i++){
-      const sx=rng()*w,sy=rng()*h*.75,sr=(.14+rng()*.34)*u;
-      ctx.fillStyle=`rgba(255,244,210,${(.25+rng()*.65).toFixed(2)})`;
-      ctx.beginPath();ctx.arc(sx,sy,sr,0,TAU);ctx.fill();
-    }
-  }else{
-    // Subtle diagonal silk texture
-    ctx.strokeStyle='rgba(255,255,255,.045)';ctx.lineWidth=.22*u;
-    for(let d=-h;d<w+h;d+=7*u){ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+h,h);ctx.stroke();}
-  }
-
-  // Luminous aura behind central emblem
+  // Soft ambient light halo + bokeh particles
   const aura=ctx.createRadialGradient(w*.5,h*.48,u*2,w*.5,h*.48,u*28);
-  aura.addColorStop(0,th.glow);aura.addColorStop(1,'rgba(0,0,0,0)');
+  aura.addColorStop(0,rgba(acc,.28));aura.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=aura;ctx.fillRect(0,0,w,h);
 
-  // Floating ambient bokeh / gold motes (richer for SR/SSR/UR)
-  const moteCount=tier>=3?28:tier>=2?16:10;
-  for(let i=0;i<moteCount;i++){
-    const mx=rng()*w,my=rng()*h,mr=(.25+rng()*.65)*u;
-    ctx.fillStyle=tier>=3?`rgba(255,236,160,${(.15+rng()*.45).toFixed(2)})`:`rgba(255,255,255,${(.1+rng()*.3).toFixed(2)})`;
+  const motes=tier>=3?24:12;
+  for(let i=0;i<motes;i++){
+    const mx=rng()*w,my=rng()*h,mr=(.2+rng()*.55)*u;
+    ctx.fillStyle=rgba(acc,.12+rng()*.34);
     ctx.beginPath();ctx.arc(mx,my,mr,0,TAU);ctx.fill();
   }
 
-  // Central Theme Emblem
+  // Draw the bespoke illustration centered at (w/2, h*0.48)
+  ctx.save();
   ctx.translate(w*.5,h*.48);
-  if(tier===4||fac==='legend'){
-    // UR Imperial Red-Gold Certificate Crest & Radiance
+  const sc=spec.s;
+
+  if(sc==='redbook'){
+    // Open crimson-gold qualification certificate book + gold wax seal
     for(let i=0;i<24;i++){
-      const a=i*TAU/24,r0=11*u,r1=(i%2?18:22)*u;
-      ctx.strokeStyle='rgba(253,224,71,.38)';ctx.lineWidth=.26*u;
-      ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke();
+      const a=i*TAU/24;ctx.strokeStyle=rgba(acc,.3);ctx.lineWidth=.22*u;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*14*u,Math.sin(a)*14*u);ctx.lineTo(Math.cos(a)*(i%2?21:25)*u,Math.sin(a)*(i%2?21:25)*u);ctx.stroke();
     }
-    ctx.fillStyle='#2a060b';ctx.beginPath();ctx.arc(0,0,12.5*u,0,TAU);ctx.fill();
-    ctx.strokeStyle='#fde047';ctx.lineWidth=.75*u;ctx.beginPath();ctx.arc(0,0,12.5*u,0,TAU);ctx.stroke();
-    ctx.lineWidth=.3*u;ctx.beginPath();ctx.arc(0,0,10.5*u,0,TAU);ctx.stroke();
-    // Golden Medical Cross + Laurel arcs
-    ctx.fillStyle='#fde047';
-    ctx.beginPath();ctx.roundRect(-2.1*u,-6.2*u,4.2*u,12.4*u,.7*u);ctx.fill();
-    ctx.beginPath();ctx.roundRect(-6.2*u,-2.1*u,12.4*u,4.2*u,.7*u);ctx.fill();
-    ctx.strokeStyle='#fef08a';ctx.lineWidth=.55*u;
-    ctx.beginPath();ctx.arc(0,0,15.5*u,.4,Math.PI-.4);ctx.stroke();
-    ctx.beginPath();ctx.arc(0,0,15.5*u,Math.PI+.4,TAU-.4);ctx.stroke();
-  }else if(fac==='nurse'){
-    // Glowing ECG heartbeat wave across full width
-    ctx.strokeStyle=th.acc;ctx.lineWidth=.55*u;ctx.shadowColor=th.acc;ctx.shadowBlur=6;
+    ctx.fillStyle='#991b1b';ctx.beginPath();ctx.roundRect(-22*u,-13*u,44*u,26*u,2.4*u);ctx.fill();
+    ctx.strokeStyle=acc;ctx.lineWidth=.75*u;ctx.stroke();
+    ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.roundRect(-19.5*u,-10.5*u,18.5*u,21*u,1.2*u);ctx.fill();
+    ctx.beginPath();ctx.roundRect(1*u,-10.5*u,18.5*u,21*u,1.2*u);ctx.fill();
+    // Certificate text lines on left page
+    ctx.fillStyle='rgba(120,53,15,.35)';
+    for(let ly=-6;ly<=6;ly+=3.2)ctx.fillRect(-16*u,ly*u,11.5*u,1.1*u);
+    // Gold wax seal + red ribbon on right page
+    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.moveTo(8*u,3*u);ctx.lineTo(10.5*u,10*u);ctx.lineTo(13*u,3*u);ctx.fill();
+    ctx.fillStyle=acc;ctx.beginPath();ctx.arc(10.5*u,-1*u,5.2*u,0,TAU);ctx.fill();
+    ctx.strokeStyle='#b45309';ctx.lineWidth=.45*u;ctx.stroke();
+    ctx.fillStyle='#7f1d1d';ctx.font=`900 ${3.4*u}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('过',10.5*u,-.8*u);
+  }else if(sc==='lantern'){
+    // Glowing Nightingale vintage oil lantern + warm starlight
+    const lg=ctx.createRadialGradient(0,2*u,u,0,2*u,22*u);
+    lg.addColorStop(0,'rgba(254,240,138,.55)');lg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,2*u,22*u,0,TAU);ctx.fill();
+    ctx.strokeStyle=acc;ctx.lineWidth=.8*u;
+    ctx.beginPath();ctx.arc(0,-12*u,4*u,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#d97706';ctx.beginPath();ctx.roundRect(-6.5*u,-9*u,13*u,3*u,1*u);ctx.fill();
+    ctx.fillStyle='#fef3c7';ctx.beginPath();ctx.roundRect(-5.2*u,-6*u,10.4*u,14*u,2.4*u);ctx.fill();
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.ellipse(0,1.5*u,2.4*u,4.2*u,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,2.2*u,1.1*u,2.1*u,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#b45309';ctx.beginPath();ctx.roundRect(-7.5*u,8*u,15*u,3.5*u,1.2*u);ctx.fill();
+  }else if(sc==='scroll'){
+    // Ancient Chinese bamboo medical scroll (医圣竹简) + gourd silhouette
+    ctx.fillStyle='#fde68a';ctx.beginPath();ctx.roundRect(-22*u,-11*u,44*u,22*u,1.6*u);ctx.fill();
+    ctx.strokeStyle='#92400e';ctx.lineWidth=.5*u;
+    for(let x=-18;x<=18;x+=4.5){ctx.beginPath();ctx.moveTo(x*u,-11*u);ctx.lineTo(x*u,11*u);ctx.stroke();}
+    ctx.fillStyle='#78350f';ctx.fillRect(-25*u,-13*u,4*u,26*u);ctx.fillRect(21*u,-13*u,4*u,26*u);
+    ctx.fillStyle='#b91c1c';ctx.beginPath();ctx.roundRect(-7*u,-5*u,14*u,10*u,1.5*u);ctx.fill();
+    ctx.fillStyle='#fef08a';ctx.font=`900 ${4.6*u}px "Songti SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('医圣',0,.2*u);
+  }else if(sc==='blossom'){
+    // Blooming magnolia / lotus petals of life & calm
+    for(let i=0;i<8;i++){
+      ctx.save();ctx.rotate(i*Math.PI/4);
+      ctx.fillStyle=i%2?rgba(acc,.85):'rgba(255,255,255,.78)';
+      ctx.beginPath();ctx.ellipse(0,-9*u,3.8*u,8.5*u,0,0,TAU);ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(0,0,4.2*u,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=.5*u;ctx.stroke();
+  }else if(sc==='nightwin'){
+    // Quiet hospital night window with crescent moon, stars & peaceful lamp
+    ctx.fillStyle='rgba(15,23,42,.75)';ctx.beginPath();ctx.roundRect(-18*u,-14*u,36*u,28*u,2.4*u);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.8*u;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-14*u);ctx.lineTo(0,14*u);ctx.moveTo(-18*u,0);ctx.lineTo(18*u,0);ctx.stroke();
+    // Crescent moon in top-left pane
+    ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(-9*u,-7*u,4.2*u,0,TAU);ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(-7.3*u,-8.2*u,3.6*u,0,TAU);ctx.fill();
+    // Twinkling stars
+    for(const [sx,sy] of [[8,-8],[12,-4],[5,-3],[-11,6],[9,7]]){
+      ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(sx*u,sy*u,.85*u,0,TAU);ctx.fill();
+    }
+  }else if(sc==='computer'){
+    // CBT Exam Monitor with green PASS checkmark popup
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.roundRect(-21*u,-13*u,42*u,24*u,2.4*u);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8*u;ctx.stroke();
+    ctx.fillStyle='#1e293b';ctx.fillRect(-18.5*u,-10.5*u,37*u,18.5*u);
+    ctx.fillStyle='#94a3b8';ctx.fillRect(-3.5*u,11*u,7*u,3.5*u);ctx.fillRect(-10*u,14.2*u,20*u,1.6*u);
+    // Bright green check circle on screen
+    ctx.fillStyle=acc;ctx.beginPath();ctx.arc(0,-1.2*u,6.4*u,0,TAU);ctx.fill();
+    ctx.strokeStyle='#052e16';ctx.lineWidth=1.5*u;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(-2.8*u,-1.2*u);ctx.lineTo(-.6*u,1.3*u);ctx.lineTo(3.4*u,-3.2*u);ctx.stroke();
+  }else if(sc==='syringe'){
+    // Crystal syringe hitting a glowing golden bullseye
+    ctx.strokeStyle=rgba(acc,.4);ctx.lineWidth=.55*u;
+    for(const r of [7,12,17]){ctx.beginPath();ctx.arc(10*u,0,r*u,0,TAU);ctx.stroke();}
+    ctx.save();ctx.rotate(-.32);
+    ctx.fillStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.roundRect(-18*u,-3.2*u,24*u,6.4*u,1.2*u);ctx.fill();
+    ctx.fillStyle=acc;ctx.fillRect(-10*u,-2.2*u,14*u,4.4*u);
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=.8*u;
+    ctx.beginPath();ctx.moveTo(-25*u,0);ctx.lineTo(-18*u,0);ctx.moveTo(-25*u,-4*u);ctx.lineTo(-25*u,4*u);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(6*u,0);ctx.lineTo(18*u,0);ctx.stroke();
+    ctx.restore();
+  }else if(sc==='ecg'){
+    // Precision ICU ECG monitor with glowing sinus rhythm wave
+    ctx.strokeStyle='rgba(74,222,128,.12)';ctx.lineWidth=.3*u;
+    for(let x=-40;x<=40;x+=5){ctx.beginPath();ctx.moveTo(x*u,-15*u);ctx.lineTo(x*u,15*u);ctx.stroke();}
+    for(let y=-15;y<=15;y+=5){ctx.beginPath();ctx.moveTo(-40*u,y*u);ctx.lineTo(40*u,y*u);ctx.stroke();}
+    ctx.strokeStyle=acc;ctx.lineWidth=.9*u;ctx.shadowColor=acc;ctx.shadowBlur=10;
     ctx.beginPath();
-    ctx.moveTo(-46*u,4*u);ctx.lineTo(-22*u,4*u);ctx.lineTo(-17*u,-3*u);ctx.lineTo(-13*u,9*u);
-    ctx.lineTo(-9*u,-11*u);ctx.lineTo(-4*u,10*u);ctx.lineTo(0,4*u);
-    ctx.lineTo(18*u,4*u);ctx.lineTo(22*u,-2*u);ctx.lineTo(26*u,8*u);ctx.lineTo(30*u,4*u);ctx.lineTo(46*u,4*u);
+    ctx.moveTo(-40*u,2*u);ctx.lineTo(-24*u,2*u);ctx.lineTo(-20*u,-3*u);ctx.lineTo(-16*u,6*u);ctx.lineTo(-12*u,-12*u);ctx.lineTo(-7*u,11*u);ctx.lineTo(-3*u,2*u);
+    ctx.lineTo(12*u,2*u);ctx.lineTo(16*u,-3*u);ctx.lineTo(20*u,6*u);ctx.lineTo(24*u,-12*u);ctx.lineTo(29*u,11*u);ctx.lineTo(33*u,2*u);ctx.lineTo(40*u,2*u);
     ctx.stroke();ctx.shadowBlur=0;
-    // Crisp Nurse Cap Emblem centered above wave
-    ctx.fillStyle='rgba(255,255,255,.95)';
-    ctx.beginPath();ctx.moveTo(-11*u,-1*u);ctx.lineTo(-8*u,-11.5*u);ctx.lineTo(8*u,-11.5*u);ctx.lineTo(11*u,-1*u);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#0f766e';
-    ctx.fillRect(-2.6*u,-7.4*u,5.2*u,1.5*u);ctx.fillRect(-.75*u,-9.2*u,1.5*u,5.2*u);
-  }else if(fac==='doc'){
-    // Clinical Precision Shield + Medical Cross + Pulse Ring
-    ctx.strokeStyle='rgba(147,197,253,.45)';ctx.lineWidth=.4*u;
-    ctx.beginPath();ctx.arc(0,0,16*u,0,TAU);ctx.stroke();
-    ctx.beginPath();ctx.arc(0,0,12*u,0,TAU);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.94)';
-    ctx.beginPath();ctx.roundRect(-2*u,-7*u,4*u,14*u,.8*u);ctx.fill();
-    ctx.beginPath();ctx.roundRect(-7*u,-2*u,14*u,4*u,.8*u);ctx.fill();
-    ctx.strokeStyle='#93c5fd';ctx.lineWidth=.5*u;
-    ctx.beginPath();ctx.moveTo(-38*u,0);ctx.lineTo(-19*u,0);ctx.moveTo(19*u,0);ctx.lineTo(38*u,0);ctx.stroke();
-  }else if(fac==='subject'){
-    // Official Crimson-Gold "PASS 60+ / 稳过" Stamp Seal
-    ctx.rotate(-.14);
-    ctx.fillStyle='rgba(185,28,28,.88)';ctx.beginPath();ctx.arc(0,0,13.2*u,0,TAU);ctx.fill();
-    ctx.strokeStyle='#fde047';ctx.lineWidth=.8*u;ctx.beginPath();ctx.arc(0,0,13.2*u,0,TAU);ctx.stroke();
-    ctx.lineWidth=.32*u;ctx.beginPath();ctx.arc(0,0,11.2*u,0,TAU);ctx.stroke();
-    ctx.fillStyle='#fef08a';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font=`900 ${5.6*u}px "PingFang SC","Microsoft YaHei",sans-serif`;
-    ctx.fillText('稳 过',0,-1.8*u);
-    ctx.font=`800 ${3.4*u}px sans-serif`;
-    ctx.fillText('PASS 60+',0,5.2*u);
-  }else if(fac==='night'){
-    // Crescent moon + warm glowing night-shift iced coffee cup
-    ctx.fillStyle='#fde68a';
-    ctx.beginPath();ctx.arc(-16*u,-8*u,5.2*u,0,TAU);ctx.fill();
-    ctx.fillStyle=th.bg1;
-    ctx.beginPath();ctx.arc(-13.8*u,-9.4*u,4.6*u,0,TAU);ctx.fill();
-    // Glowing Coffee Cup
-    ctx.fillStyle='rgba(251,191,36,.92)';
-    ctx.beginPath();ctx.roundRect(-6.5*u,-6*u,13*u,13*u,2.2*u);ctx.fill();
-    ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.4*u;
-    ctx.beginPath();ctx.arc(7.2*u,.5*u,3.4*u,-Math.PI/2,Math.PI/2);ctx.stroke();
-    // Rising aroma waves
-    ctx.strokeStyle='rgba(255,243,199,.65)';ctx.lineWidth=.55*u;ctx.lineCap='round';
-    for(const sx of [-2.8,0,2.8]){
-      ctx.beginPath();ctx.moveTo(sx*u,-8.5*u);ctx.quadraticCurveTo((sx+1.4)*u,-11.5*u,sx*u,-14*u);ctx.stroke();
+    ctx.fillStyle=acc;ctx.font=`800 ${3.6*u}px monospace`;ctx.textAlign='left';ctx.fillText('HR 72 · SpO2 99%',-38*u,-10*u);
+  }else if(sc==='orlamp'){
+    // Operating room shadowless surgical lamp (无影灯) overhead geometry
+    ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.arc(0,0,16*u,0,TAU);ctx.fill();
+    ctx.strokeStyle=acc;ctx.lineWidth=.8*u;ctx.stroke();
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(Math.cos(a)*9.5*u,Math.sin(a)*9.5*u,3.6*u,0,TAU);ctx.fill();
+      ctx.fillStyle=rgba(acc,.5);ctx.beginPath();ctx.arc(Math.cos(a)*9.5*u,Math.sin(a)*9.5*u,1.8*u,0,TAU);ctx.fill();
     }
+    ctx.fillStyle=acc;ctx.beginPath();ctx.arc(0,0,3.2*u,0,TAU);ctx.fill();
+  }else if(sc==='lab'){
+    // Three glowing clinical test tubes (检验试管) with pH label
+    const cols=['#38bdf8','#34d399','#f472b6'];
+    for(let i=0;i<3;i++){
+      const tx=(-11+i*11)*u;
+      ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.roundRect(tx-3.2*u,-13*u,6.4*u,24*u,3.2*u);ctx.fill();
+      ctx.fillStyle=cols[i];ctx.beginPath();ctx.roundRect(tx-2.4*u,(-2-i*2)*u,4.8*u,(12+i*2)*u,2.4*u);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=.6*u;
+      ctx.beginPath();ctx.roundRect(tx-3.2*u,-13*u,6.4*u,24*u,3.2*u);ctx.stroke();
+      ctx.fillStyle='#ffffff';ctx.fillRect(tx-4*u,-14*u,8*u,1.6*u);
+    }
+  }else if(sc==='capsules'){
+    // Sleek tilted two-tone medical capsules + floating clean bubbles
+    for(const [cx0,cy0,rot,cA,cB] of [[-8,-2,-.5,'#ffffff',acc],[9,3,.45,'#fef08a','#fb7185']]){
+      ctx.save();ctx.translate(cx0*u,cy0*u);ctx.rotate(rot);
+      ctx.fillStyle=cA;ctx.beginPath();ctx.roundRect(-10*u,-4.2*u,11*u,8.4*u,[4.2*u,0,0,4.2*u]);ctx.fill();
+      ctx.fillStyle=cB;ctx.beginPath();ctx.roundRect(0,-4.2*u,10*u,8.4*u,[0,4.2*u,4.2*u,0]);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-7*u,-2.5*u,14*u,1.2*u);
+      ctx.restore();
+    }
+  }else if(sc==='koi'){
+    // Lucky Koi fish leaping over concentric water ripples (产房/备考锦鲤)
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.55*u;
+    for(const r of [9,15,21]){ctx.beginPath();ctx.ellipse(0,8*u,r*u,r*.38*u,0,0,TAU);ctx.stroke();}
+    ctx.fillStyle='#fb7185';
+    ctx.beginPath();ctx.ellipse(0,-2*u,11*u,5.2*u,-.35,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff1f2';ctx.beginPath();ctx.ellipse(3*u,-3.5*u,4*u,2.5*u,-.35,0,TAU);ctx.fill();
+    ctx.fillStyle='#f43f5e';ctx.beginPath();ctx.moveTo(-9*u,2*u);ctx.lineTo(-17*u,7*u);ctx.lineTo(-14*u,-1*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(6.5*u,-5*u,.9*u,0,TAU);ctx.fill();
+  }else if(sc==='pediatric'){
+    // Warm pastel rainbow arc + star & moon mobile
+    const rcols=['#fb7185','#fbbf24','#34d399','#38bdf8'];
+    rcols.forEach((rc,i)=>{
+      ctx.strokeStyle=rc;ctx.lineWidth=1.8*u;
+      ctx.beginPath();ctx.arc(0,8*u,(16-i*2.3)*u,Math.PI,0);ctx.stroke();
+    });
+    ctx.fillStyle='#ffffff';
+    for(const cx0 of [-14,14]){ctx.beginPath();ctx.arc(cx0*u,8*u,4.2*u,0,TAU);ctx.arc((cx0-3)*u,9*u,3*u,0,TAU);ctx.arc((cx0+3)*u,9*u,3*u,0,TAU);ctx.fill();}
+  }else if(sc==='coffee'){
+    // Layered iced Americano glass with ice cubes & crema
+    ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.moveTo(-9*u,-11*u);ctx.lineTo(9*u,-11*u);ctx.lineTo(7*u,13*u);ctx.lineTo(-7*u,13*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#78350f';ctx.beginPath();ctx.moveTo(-8*u,-5*u);ctx.lineTo(8*u,-5*u);ctx.lineTo(6.6*u,12.2*u);ctx.lineTo(-6.6*u,12.2*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d97706';ctx.fillRect(-8*u,-6.5*u,16*u,3*u);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-4.5*u,-3*u,4*u,4*u);ctx.fillRect(1*u,-1*u,3.8*u,3.8*u);
+    ctx.strokeStyle='#fef3c7';ctx.lineWidth=1.1*u;ctx.beginPath();ctx.moveTo(3*u,-15*u);ctx.lineTo(1*u,4*u);ctx.stroke();
+  }else if(sc==='milktea'){
+    // Cozy boba milk tea cup with pearls & straw
+    ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(-9*u,-9*u);ctx.lineTo(9*u,-9*u);ctx.lineTo(7*u,13*u);ctx.lineTo(-7*u,13*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,-9*u,9*u,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#3b1d0a';
+    for(const [px,py] of [[-4,9.5],[-1,10.5],[2.5,9.5],[5,10.5],[-2.5,7],[1.5,7.2]]){ctx.beginPath();ctx.arc(px*u,py*u,1.4*u,0,TAU);ctx.fill();}
+    ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6*u;ctx.beginPath();ctx.moveTo(2*u,-16*u);ctx.lineTo(0,4*u);ctx.stroke();
+  }else if(sc==='notebook'){
+    // Open medical study notebook with bright highlighter strokes & checkmark
+    ctx.fillStyle='#fffdf7';ctx.beginPath();ctx.roundRect(-21*u,-12*u,42*u,24*u,2*u);ctx.fill();
+    ctx.strokeStyle='rgba(15,23,42,.2)';ctx.lineWidth=.6*u;ctx.beginPath();ctx.moveTo(0,-12*u);ctx.lineTo(0,12*u);ctx.stroke();
+    ctx.fillStyle='rgba(250,204,21,.65)';ctx.fillRect(-17*u,-7*u,13*u,3*u);ctx.fillRect(4*u,-1*u,13*u,3*u);
+    ctx.fillStyle='rgba(51,65,85,.35)';
+    for(const ly of [-2,3,7])ctx.fillRect(-17*u,ly*u,12*u,1.2*u);
+    for(const ly of [-7,4,8])ctx.fillRect(4*u,ly*u,12*u,1.2*u);
+  }else if(sc.startsWith('sub_')){
+    // 4-Subject Official Seal Stamps: 基 / 相 / 专 / 实
+    const ch={sub_base:'基',sub_rel:'相',sub_pro:'专',sub_prac:'实'}[sc]||'过';
+    ctx.save();ctx.rotate(-.1);
+    ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.arc(0,0,15.5*u,0,TAU);ctx.fill();
+    ctx.strokeStyle=acc;ctx.lineWidth=1.0*u;ctx.stroke();
+    ctx.lineWidth=.35*u;ctx.beginPath();ctx.arc(0,0,13*u,0,TAU);ctx.stroke();
+    ctx.fillStyle=acc;ctx.font=`900 ${11.5*u}px "Songti SC","PingFang SC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(ch,0,.5*u);
+    ctx.restore();
+  }else if(sc==='calendar'){
+    // 3-Day Off Calendar Tear-Sheet
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(-14*u,-12*u,28*u,25*u,2.4*u);ctx.fill();
+    ctx.fillStyle='#e11d48';ctx.beginPath();ctx.roundRect(-14*u,-12*u,28*u,7.5*u,[2.4*u,2.4*u,0,0]);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.font=`800 ${3.4*u}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('考前连休',0,-8.2*u);
+    ctx.fillStyle='#be123c';ctx.font=`900 ${10*u}px sans-serif`;ctx.fillText('休',0,4*u);
+  }else if(sc==='sunset'){
+    // Golden sunset horizon + 17:30 on-time clock face
+    ctx.fillStyle=acc;ctx.beginPath();ctx.arc(0,4*u,12*u,Math.PI,0);ctx.fill();
+    ctx.fillStyle='rgba(15,23,42,.55)';ctx.fillRect(-45*u,4*u,90*u,16*u);
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=.9*u;ctx.beginPath();ctx.arc(0,-1*u,8.5*u,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-1*u);ctx.lineTo(0,-6*u);ctx.moveTo(0,-1*u);ctx.lineTo(4.5*u,1.5*u);ctx.stroke();
+  }else if(sc==='radar'){
+    // Concentric precision radar scanner with target blip
+    ctx.strokeStyle=rgba(acc,.45);ctx.lineWidth=.5*u;
+    for(const r of [5,10,15]){ctx.beginPath();ctx.arc(0,0,r*u,0,TAU);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(-16*u,0);ctx.lineTo(16*u,0);ctx.moveTo(0,-16*u);ctx.lineTo(0,16*u);ctx.stroke();
+    ctx.fillStyle=rgba(acc,.26);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,15*u,-.9,-.1);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(7*u,-6*u,1.8*u,0,TAU);ctx.fill();
+  }else if(sc==='lightning'){
+    // High-energy speed bolt inside shield
+    ctx.fillStyle=rgba(acc,.18);ctx.beginPath();ctx.arc(0,0,15*u,0,TAU);ctx.fill();
+    ctx.fillStyle=acc;
+    ctx.beginPath();ctx.moveTo(3*u,-13*u);ctx.lineTo(-8*u,1*u);ctx.lineTo(-1*u,1*u);ctx.lineTo(-4*u,13*u);ctx.lineTo(8*u,-2*u);ctx.lineTo(1*u,-2*u);ctx.closePath();ctx.fill();
+  }else if(sc==='clipboard'){
+    // Medical chart clipboard with crisp green QC-pass check
+    ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(-14*u,-13*u,28*u,27*u,2.4*u);ctx.fill();
+    ctx.fillStyle='#334155';ctx.beginPath();ctx.roundRect(-6*u,-15*u,12*u,4.5*u,1.4*u);ctx.fill();
+    ctx.fillStyle='rgba(51,65,85,.25)';
+    for(const ly of [-6,-2,2])ctx.fillRect(-10*u,ly*u,13*u,1.3*u);
+    ctx.fillStyle='#10b981';ctx.beginPath();ctx.arc(7*u,6*u,5.5*u,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2*u;ctx.beginPath();ctx.moveTo(4.6*u,6*u);ctx.lineTo(6.4*u,7.8*u);ctx.lineTo(9.8*u,4.2*u);ctx.stroke();
+  }else{
+    // Ribbon Gold Medal (职称勋章)
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(-6*u,5*u);ctx.lineTo(-10*u,16*u);ctx.lineTo(-2*u,13*u);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(6*u,5*u);ctx.lineTo(10*u,16*u);ctx.lineTo(2*u,13*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=acc;ctx.beginPath();ctx.arc(0,-2*u,11*u,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=.65*u;ctx.beginPath();ctx.arc(0,-2*u,8.5*u,0,TAU);ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.font=`900 ${6.5*u}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('★',0,-1.6*u);
   }
   ctx.restore();
 
-  // Top-right Zone Badge pill
+  // Top-right crisp card tag pill
   ctx.save();
-  ctx.font=`700 ${2.8*u}px "PingFang SC","Microsoft YaHei",sans-serif`;
-  const tw=ctx.measureText(th.tag).width+4*u;
-  ctx.fillStyle='rgba(8,12,24,.56)';
-  ctx.beginPath();ctx.roundRect(w-tw-2.8*u,2.6*u,tw,5.4*u,2.7*u);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=.25*u;ctx.stroke();
+  ctx.font=`700 ${2.7*u}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  const tw=ctx.measureText(spec.tag).width+4*u;
+  ctx.fillStyle='rgba(8,12,24,.54)';
+  ctx.beginPath();ctx.roundRect(w-tw-2.8*u,2.6*u,tw,5.2*u,2.6*u);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.26)';ctx.lineWidth=.25*u;ctx.stroke();
   ctx.fillStyle='#fff7e0';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(th.tag,w-tw/2-2.8*u,5.4*u);
+  ctx.fillText(spec.tag,w-tw/2-2.8*u,5.3*u);
   ctx.restore();
 
-  // Subtle bottom vignette for crisp NO. serial legibility
+  // Bottom vignette for NO. serial legibility
   const vig=ctx.createLinearGradient(0,h*.72,0,h);
-  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.48)');
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.46)');
   ctx.fillStyle=vig;ctx.fillRect(0,h*.72,w,h*.28);
 }
 
@@ -4218,228 +4410,241 @@ function paintLabel(canvas,back,flatGlobe,packKey=pack3d.packKey){
   ctx.setTransform(s,0,0,s,0,0);
   const baseK=packKey.split(':')[0];
 
-  // 6 Medical Exam & Clinical Foil/Seal Packaging Presets
+  // 7 Truly Distinct Real-World Packaging Materials (告别统一套子感!)
   const MED_PRESETS={
-    base:      {style:'alcohol', c1:'#0e7490',c2:'#083344',c3:'#155e75',accent:'#38bdf8',sub:'ALCOHOL · 75%',     spec:'75% MEDICAL ALCOHOL · 去晦气防挂科'},
-    rare:      {style:'secret',  c1:'#7c4a1d',c2:'#2e1908',c3:'#5c3512',accent:'#ef4444',sub:'绝密 ★ 启封前',     spec:'2027 卫生专业技术资格 · 押题密卷'},
-    gold:      {style:'redbook', c1:'#991b1b',c2:'#3b070c',c3:'#7f1d1d',accent:'#fde047',sub:'2027 · 职称红本',    spec:'卫生专业技术资格证书 · UR红本直出'},
-    mega:      {style:'redbook', c1:'#7f1d1d',c2:'#1c0407',c3:'#450a0a',accent:'#facc15',sub:'十连押题 · 必过',    spec:'考前终极十连押题密封袋 · 10张'},
-    nurse:     {style:'nursing', c1:'#0d9488',c2:'#042f2e',c3:'#115e59',accent:'#5eead4',sub:'NURSING · 护理',    spec:'中级主管护师 / 护师专属冲刺包'},
-    nurseRare: {style:'nursing', c1:'#059669',c2:'#022c22',c3:'#065f46',accent:'#6ee7b7',sub:'主管护师 · 四科过',  spec:'护理学高级/中级高分通关密封包'},
-    doc:       {style:'doctor',  c1:'#1d4ed8',c2:'#0b193d',c3:'#1e3a8a',accent:'#93c5fd',sub:'CLINICAL · 医师',   spec:'主治医师 / 主任医师专属必过包'},
-    docRare:   {style:'doctor',  c1:'#312e81',c2:'#0f0d2b',c3:'#1e1b4b',accent:'#a5b4fc',sub:'主任医师 · 全票过',  spec:'副高/正高临床评审高分冲刺包'},
-    subject:   {style:'secret',  c1:'#854d0e',c2:'#291704',c3:'#713f12',accent:'#facc15',sub:'四科专攻 · 70+',    spec:'基础/相关/专业/实践 四科稳过包'},
-    night:     {style:'coffee',  c1:'#3b2314',c2:'#120905',c3:'#27150b',accent:'#f59e0b',sub:'NIGHT · 冰美式',    spec:'夜班续命挂耳冰美式 · 熬夜不困'},
-    past:      {style:'coffee',  c1:'#4c1d95',c2:'#170830',c3:'#2e1065',accent:'#c4b5fd',sub:'考运测算 · 2027',   spec:'输入姓名测今年卫生职称考运'},
-    namesake:  {style:'nursing', c1:'#be185d',c2:'#36071c',c3:'#831843',accent:'#f9a8d4',sub:'考友同缘 · 接好运', spec:'随机结缘一位同考场备考搭子'},
+    base:      {mat:'alcohol', c1:'#0284c7',c2:'#075985',c3:'#0c4a6e',accent:'#7dd3fc',ink:'#ffffff',sub:'75% 医用酒精棉片', spec:'75% ETHANOL PAD · 考前消毒去晦气'},
+    rare:      {mat:'secret',  c1:'#c89d66',c2:'#a67943',c3:'#8a6030',accent:'#b91c1c',ink:'#2d1908',sub:'绝密 ★ 启封前',     spec:'2027 卫生专业技术资格 · 押题密卷'},
+    gold:      {mat:'redbook', c1:'#8c1522',c2:'#5c0b15',c3:'#3b060d',accent:'#facc15',ink:'#fef08a',sub:'卫生专业技术资格证', spec:'2027 职称红本封套 · UR红本直出'},
+    mega:      {mat:'redbook', c1:'#7f1d1d',c2:'#450a0a',c3:'#240407',accent:'#fde047',ink:'#fef9c3',sub:'考前十连押题封套',  spec:'十连终极冲刺红本封套 · 10张'},
+    nurse:     {mat:'bandaid', c1:'#f8fafc',c2:'#e2f3f0',c3:'#ccebe6',accent:'#0d9488',ink:'#0f3d3e',sub:'STERILE · 无菌敷贴', spec:'医用无菌创可贴 · 主管护师冲刺'},
+    nurseRare: {mat:'bandaid', c1:'#f0fdf4',c2:'#dcfce7',c3:'#bbf7d0',accent:'#059669',ink:'#064e3b',sub:'3M 透明敷贴 · 稳过', spec:'高阶护理无菌敷贴 · 四科稳过'},
+    doc:       {mat:'glove',   c1:'#e2e8f0',c2:'#cbd5e1',c3:'#94a3b8',accent:'#1d4ed8',ink:'#0f172a',sub:'SIZE 7.5 · STERILE', spec:'无菌手术手套灭菌袋 · 临床医师专享'},
+    docRare:   {mat:'glove',   c1:'#dbeafe',c2:'#bfdbfe',c3:'#93c5fd',accent:'#1e3a8a',ink:'#0f172a',sub:'PRO SURGICAL · 正高', spec:'主任/副主任医师手术级灭菌包'},
+    subject:   {mat:'omamori', c1:'#7c2d12',c2:'#451a03',c3:'#290e02',accent:'#fbbf24',ink:'#fef3c7',sub:'四科稳过 · 御守',    spec:'基础/相关/专业/实践 织锦祈愿御守'},
+    night:     {mat:'coffee',  c1:'#291d18',c2:'#1c1310',c3:'#110b09',accent:'#f59e0b',ink:'#fef3c7',sub:'DARK ROAST · 00:00', spec:'夜班特调挂耳冰美式 · 熬夜不困'},
+    past:      {mat:'omamori', c1:'#4c1d95',c2:'#2e1065',c3:'#1a073d',accent:'#e9d5ff',ink:'#f5f3ff',sub:'2027 考运御守',     spec:'输入姓名测今年卫生职称考运'},
+    namesake:  {mat:'bandaid', c1:'#fff1f2',c2:'#ffe4e6',c3:'#fecdd3',accent:'#be185d',ink:'#4c0519',sub:'考友同缘 · 创可贴',  spec:'送给同考场备考搭子的治愈贴'},
   };
   const cfg=MED_PRESETS[baseK]||MED_PRESETS.base;
-  const {style,c1,c2,c3,accent,sub:subLabel,spec:specLine}=cfg;
+  const {mat,c1,c2,c3,accent,ink,sub:subLabel,spec:specLine}=cfg;
+  const isLight=(mat==='bandaid'||mat==='glove'||mat==='secret');
 
-  // 1) Base metallic foil / kraft seal body
+  // 1) Authentic Material Base Texture
   const bg=ctx.createLinearGradient(0,0,104,104);
-  bg.addColorStop(0,c1);bg.addColorStop(.52,c2);bg.addColorStop(1,c3);
+  bg.addColorStop(0,c1);bg.addColorStop(.55,c2);bg.addColorStop(1,c3);
   ctx.fillStyle=bg;ctx.fillRect(0,0,104,104);
 
-  // Style-specific background graphics
   ctx.save();
-  if(style==='alcohol'){
-    // Clean clinical diagonal white-blue medical stripe
-    ctx.fillStyle='rgba(255,255,255,.14)';
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(44,0);ctx.lineTo(0,44);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(104,104);ctx.lineTo(60,104);ctx.lineTo(104,60);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.8;
-    ctx.beginPath();ctx.moveTo(46,0);ctx.lineTo(0,46);ctx.moveTo(58,104);ctx.lineTo(104,58);ctx.stroke();
-  }else if(style==='secret'){
-    // Confidential exam paper seal stripes + red wax diagonal bar
-    ctx.strokeStyle='rgba(255,220,170,.16)';ctx.lineWidth=.5;
-    for(let y=16;y<90;y+=7){ctx.beginPath();ctx.moveTo(13,y);ctx.lineTo(91,y);ctx.stroke();}
-    ctx.strokeStyle=rgba(accent,.75);ctx.lineWidth=1.1;
-    ctx.strokeRect(13.5,13.5,77,77);
-  }else if(style==='nursing'){
-    // Subtle ECG heartbeat pulse line across background
-    ctx.strokeStyle=rgba(accent,.38);ctx.lineWidth=.9;
-    ctx.beginPath();
-    ctx.moveTo(11,53);ctx.lineTo(28,53);ctx.lineTo(33,44);ctx.lineTo(37,61);ctx.lineTo(42,39);ctx.lineTo(47,57);ctx.lineTo(52,53);
-    ctx.lineTo(70,53);ctx.lineTo(74,47);ctx.lineTo(78,58);ctx.lineTo(82,53);ctx.lineTo(93,53);
-    ctx.stroke();
-  }else if(style==='doctor'){
-    // Clean precision grid + silver corner accents
-    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=.4;
-    for(let g=14;g<92;g+=8){
-      ctx.beginPath();ctx.moveTo(g,11);ctx.lineTo(g,93);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(11,g);ctx.lineTo(93,g);ctx.stroke();
+  if(mat==='alcohol'){
+    // Metallic brushed foil + crisp clinical diagonal white sash + fine foil crimps only on top/bottom
+    ctx.fillStyle='rgba(255,255,255,.15)';
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(42,0);ctx.lineTo(0,42);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(104,104);ctx.lineTo(62,104);ctx.lineTo(104,62);ctx.closePath();ctx.fill();
+    // Top & bottom subtle foil heat-seal ribs
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(0,0,104,8.5);ctx.fillRect(0,95.5,104,8.5);
+    for(let x=2;x<103;x+=2.5){
+      ctx.fillStyle='rgba(255,255,255,.32)';ctx.fillRect(x,1.5,1,5.5);ctx.fillRect(x,97,1,5.5);
     }
-    ctx.strokeStyle=rgba(accent,.55);ctx.lineWidth=.8;ctx.strokeRect(13.5,13.5,77,77);
-  }else if(style==='coffee'){
-    // Warm roasted coffee concentric rings
-    ctx.strokeStyle=rgba(accent,.22);ctx.lineWidth=.65;
-    for(const r of [18,26,34]){ctx.beginPath();ctx.arc(52,44,r,0,TAU);ctx.stroke();}
-  }else if(style==='redbook'){
-    // Imperial red-gold certificate double frame & corner stars
-    ctx.strokeStyle=accent;ctx.lineWidth=1.0;ctx.strokeRect(13,13,78,78);
-    ctx.strokeStyle=rgba(accent,.5);ctx.lineWidth=.45;ctx.strokeRect(15.2,15.2,73.6,73.6);
+  }else if(mat==='secret'){
+    // Kraft paper archive envelope fiber grain + red confidential top tear strip + archive lines
+    const r0=randomFor(2027,0x31a);
+    for(let i=0;i<180;i++){
+      ctx.fillStyle=i%2?'rgba(90,50,15,.08)':'rgba(255,240,210,.09)';
+      ctx.fillRect(r0()*104,r0()*104,1.2+r0()*3,.7);
+    }
+    // Red confidential top sealing tape
+    ctx.fillStyle='#b91c1c';ctx.fillRect(0,0,104,11.5);
+    ctx.fillStyle='#fef08a';ctx.font='800 4.2px sans-serif';ctx.textAlign='center';
+    ctx.fillText('★  绝 密 启 封 线  ·  拆 封 有 效  ★',52,7.5);
+    // Double archive border
+    ctx.strokeStyle='rgba(120,53,15,.45)';ctx.lineWidth=.8;ctx.strokeRect(5.5,14.5,93,84);
+    ctx.strokeStyle='rgba(185,28,28,.35)';ctx.lineWidth=.4;ctx.strokeRect(7.5,16.5,89,80);
+  }else if(mat==='bandaid'){
+    // Clean white medical sterilization peel-pouch (透析纸塑袋) + teal sterile indicator band
+    ctx.fillStyle=accent;ctx.fillRect(0,0,104,9.5);ctx.fillRect(0,96.5,104,7.5);
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 3.8px sans-serif';ctx.textAlign='center';
+    ctx.fillText('PEEL HERE ▼  STERILE EO  ·  MEDICAL GRADE',52,6.2);
+    // Side medical sterile seal stripes (smooth diagonal hatching, NOT condom dots!)
+    ctx.strokeStyle=rgba(accent,.22);ctx.lineWidth=.6;
+    for(let y=12;y<94;y+=3.2){
+      ctx.beginPath();ctx.moveTo(1,y);ctx.lineTo(6.5,y-2);ctx.moveTo(97.5,y);ctx.lineTo(103,y-2);ctx.stroke();
+    }
+    ctx.strokeStyle=rgba(accent,.35);ctx.lineWidth=.5;ctx.strokeRect(7.5,11,89,83.5);
+  }else if(mat==='glove'){
+    // Surgical sterile glove packet: metallic silver-blue clinical grid + blue sterile header bar
+    ctx.fillStyle=accent;ctx.fillRect(0,0,104,10.5);
+    ctx.fillStyle='#ffffff';ctx.font='800 4.0px sans-serif';ctx.textAlign='center';
+    ctx.fillText('STERILE R  ·  LATEX-FREE  ·  SURGICAL',52,6.8);
+    ctx.strokeStyle='rgba(30,58,138,.08)';ctx.lineWidth=.4;
+    for(let g=10;g<96;g+=7){ctx.beginPath();ctx.moveTo(g,11);ctx.lineTo(g,96);ctx.moveTo(6,g);ctx.lineTo(98,g);ctx.stroke();}
+    ctx.strokeStyle=rgba(accent,.4);ctx.lineWidth=.75;ctx.strokeRect(6,13,92,85);
+  }else if(mat==='coffee'){
+    // Matte specialty drip-coffee pouch + dashed top tear line + warm amber accent strip
+    ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=.75;ctx.setLineDash([2.4,2]);
+    ctx.beginPath();ctx.moveTo(5,11.5);ctx.lineTo(99,11.5);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(245,158,11,.85)';ctx.font='700 3.7px sans-serif';ctx.textAlign='center';
+    ctx.fillText('✂  TEAR HERE  ·  DRIP BAG COFFEE  ·  10g',52,7.2);
+    // Warm kraft coffee label card in center
+    ctx.fillStyle='rgba(255,248,235,.07)';ctx.beginPath();ctx.roundRect(9,15,86,80,4);ctx.fill();
+    ctx.strokeStyle='rgba(245,158,11,.35)';ctx.lineWidth=.55;ctx.stroke();
+  }else if(mat==='omamori'){
+    // Traditional woven brocade (织锦) lattice + gold embroidered double border
+    ctx.strokeStyle='rgba(251,191,36,.13)';ctx.lineWidth=.45;
+    for(let d=-80;d<160;d+=9){
+      ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+104,104);ctx.moveTo(d+104,0);ctx.lineTo(d,104);ctx.stroke();
+    }
+    ctx.strokeStyle=accent;ctx.lineWidth=1.0;ctx.strokeRect(6.5,11,91,86);
+    ctx.strokeStyle=rgba(accent,.5);ctx.lineWidth=.45;ctx.strokeRect(9,13.5,86,81);
+    // Decorative knot chord at top
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(38,6);ctx.quadraticCurveTo(52,11,66,6);ctx.stroke();
+    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(52,8.5,2.2,0,TAU);ctx.fill();
+  }else if(mat==='redbook'){
+    // Imperial crimson leatherette certificate cover + 4 golden corner protectors!
+    ctx.strokeStyle=accent;ctx.lineWidth=1.1;ctx.strokeRect(7,11,90,86);
+    ctx.strokeStyle=rgba(accent,.45);ctx.lineWidth=.45;ctx.strokeRect(9.5,13.5,85,81);
+    // Four ornate golden metal book corners
+    ctx.fillStyle=accent;
+    for(const [cx0,cy0,dx,dy] of [[6,10,1,1],[98,10,-1,1],[6,98,1,-1],[98,98,-1,-1]]){
+      ctx.beginPath();ctx.moveTo(cx0,cy0);ctx.lineTo(cx0+dx*11,cy0);ctx.lineTo(cx0,cy0+dy*11);ctx.closePath();ctx.fill();
+    }
   }
   ctx.restore();
 
-  // Foil sheen & soft inner puff contour
-  const sheen=ctx.createLinearGradient(12,10,92,94);
-  sheen.addColorStop(0,'rgba(255,255,255,.22)');
-  sheen.addColorStop(.3,'rgba(255,255,255,.03)');
-  sheen.addColorStop(.55,'rgba(0,0,0,.22)');
-  sheen.addColorStop(.8,'rgba(255,255,255,.11)');
-  sheen.addColorStop(1,'rgba(0,0,0,.28)');
-  ctx.fillStyle=sheen;ctx.fillRect(10,10,84,84);
+  // Gentle studio sheen across surface
+  const sheen=ctx.createLinearGradient(10,10,94,94);
+  sheen.addColorStop(0,'rgba(255,255,255,.16)');
+  sheen.addColorStop(.45,'rgba(255,255,255,0)');
+  sheen.addColorStop(1,'rgba(0,0,0,.14)');
+  ctx.fillStyle=sheen;ctx.fillRect(0,0,104,104);
 
-  // 2) Four-sided heat-sealed crimped waffle-dot border
-  const rim=10.5;
-  ctx.save();
-  ctx.fillStyle='rgba(0,0,0,.28)';
-  ctx.fillRect(0,0,104,rim);ctx.fillRect(0,104-rim,104,rim);
-  ctx.fillRect(0,rim,rim,104-rim*2);ctx.fillRect(104-rim,rim,rim,104-rim*2);
-  const step=2.45;
-  for(let y=1.6;y<103;y+=step){
-    for(let x=1.6;x<103;x+=step){
-      if(x>rim-1.2&&x<104-rim+1.2&&y>rim-1.2&&y<104-rim+1.2)continue;
-      ctx.fillStyle='rgba(255,255,255,.42)';ctx.fillRect(x,y,1.05,1.05);
-      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x+.95,y+.95,1.0,1.0);
-    }
-  }
-  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.55;ctx.strokeRect(rim,rim,104-rim*2,104-rim*2);
-  ctx.restore();
-
-  // 3) Style emblem renderer
-  function drawMedEmblem(cx,cy,scale){
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.scale(scale,scale);
+  // 2) Distinct Center Emblem per Packaging Material
+  function drawPackEmblem(cx,cy,scale){
+    ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    if(style==='alcohol'){
-      // White pill badge + red/blue medical cross + bold "75%"
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath();ctx.roundRect(-30,-10.5,60,21,5);ctx.fill();
+    if(mat==='alcohol'){
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(-29,-10,58,20,5);ctx.fill();
       ctx.fillStyle='#0284c7';
-      ctx.beginPath();ctx.roundRect(-24.5,-2.2,10.5,4.4,1);ctx.fill();
-      ctx.beginPath();ctx.roundRect(-21.5,-5.2,4.4,10.5,1);ctx.fill();
-      ctx.fillStyle='#0c4a6e';
-      ctx.font='900 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif';
-      ctx.fillText('75%',6.5,-.5);
-      ctx.fillStyle='#0284c7';
-      ctx.font='700 4.2px sans-serif';
-      ctx.fillText('酒精棉片',6.5,6.8);
-    }else if(style==='secret'){
-      // Classic red confidential exam stamp box "绝密真题" with generous inner padding
-      ctx.fillStyle='rgba(185,28,28,.92)';
-      ctx.beginPath();ctx.roundRect(-30,-11,60,22,2.5);ctx.fill();
+      ctx.beginPath();ctx.roundRect(-23.5,-2,10,4,1);ctx.fill();
+      ctx.beginPath();ctx.roundRect(-20.5,-5,4,10,1);ctx.fill();
+      ctx.fillStyle='#0c4a6e';ctx.font='900 12.8px -apple-system,BlinkMacSystemFont,sans-serif';
+      ctx.fillText('75%',6.5,-.4,34);
+      ctx.fillStyle='#0284c7';ctx.font='700 4.0px sans-serif';
+      ctx.fillText('酒精棉片',6.5,6.6,34);
+    }else if(mat==='secret'){
+      ctx.fillStyle='#b91c1c';ctx.beginPath();ctx.roundRect(-29,-10.5,58,21,2.5);ctx.fill();
       ctx.strokeStyle='#fde047';ctx.lineWidth=1.1;ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      ctx.font='900 10.2px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillText('绝密真题',0,-1.8,52);
-      ctx.fillStyle='#fef08a';
-      ctx.font='700 4.0px sans-serif';
-      ctx.fillText('TOP SECRET · 2027',0,6.6,52);
-    }else if(style==='nursing'){
-      // Stylized Nurse Cap icon + bold NURSING
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(-14,-4);ctx.lineTo(-10,-12.5);ctx.lineTo(10,-12.5);ctx.lineTo(14,-4);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#0d9488';
-      ctx.fillRect(-3.2,-9.3,6.4,1.8);ctx.fillRect(-1,-11.5,2,6.2);
-      ctx.fillStyle='#ffffff';
-      ctx.font='900 9.8px -apple-system,BlinkMacSystemFont,sans-serif';
-      ctx.fillText('主管护师',0,4.5);
+      ctx.fillStyle='#ffffff';ctx.font='900 10.2px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('绝密真题',0,-1.8,50);
+      ctx.fillStyle='#fef08a';ctx.font='700 4.0px sans-serif';
+      ctx.fillText('TOP SECRET · 2027',0,6.5,50);
+    }else if(mat==='bandaid'){
+      // Cute realistic tilted medical Band-Aid (创可贴) illustration!
+      ctx.save();ctx.rotate(-.16);
+      ctx.fillStyle='#f6d1a5';ctx.beginPath();ctx.roundRect(-26,-8.5,52,17,8.5);ctx.fill();
+      ctx.strokeStyle='#d9a36a';ctx.lineWidth=.8;ctx.stroke();
+      // Center sterile gauze pad
+      ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.roundRect(-10,-7,20,14,2);ctx.fill();
+      ctx.strokeStyle='rgba(217,163,106,.5)';ctx.lineWidth=.5;ctx.stroke();
+      // Tiny breathable holes on left & right wings
+      ctx.fillStyle='rgba(160,105,55,.45)';
+      for(const wx of [-20,-16,-13,13,16,20]){
+        for(const wy of [-3.5,0,3.5]){ctx.beginPath();ctx.arc(wx,wy,.75,0,TAU);ctx.fill();}
+      }
+      // Small heart/cross on center gauze
       ctx.fillStyle=accent;
-      ctx.font='700 4.0px sans-serif';
-      ctx.fillText('NURSING PASS',0,11.2);
-    }else if(style==='doctor'){
-      // Shield + Medical Cross + 主任/主治医师
-      ctx.fillStyle='rgba(255,255,255,.12)';
-      ctx.beginPath();ctx.arc(0,-1,13.5,0,TAU);ctx.fill();
+      ctx.fillRect(-3.4,-1.1,6.8,2.2);ctx.fillRect(-1.1,-3.4,2.2,6.8);
+      ctx.restore();
+    }else if(mat==='glove'){
+      // Clean clinical specification plaque (SIZE 7.5 + Stethoscope icon)
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(-29,-10.5,58,21,3);ctx.fill();
       ctx.strokeStyle=accent;ctx.lineWidth=1.0;ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      ctx.font='900 10.2px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillText('临床医师',0,-2.2);
+      ctx.fillStyle=accent;ctx.font='900 11.2px -apple-system,BlinkMacSystemFont,sans-serif';
+      ctx.fillText('SIZE 7.5',0,-2.2,52);
+      ctx.fillStyle='#334155';ctx.font='700 4.4px "PingFang SC",sans-serif';
+      ctx.fillText('无菌手术手套 · 医师包',0,6.2,52);
+    }else if(mat==='coffee'){
+      // Specialty pour-over drip coffee icon + 00:00 badge
+      ctx.fillStyle='rgba(245,158,11,.16)';ctx.beginPath();ctx.arc(0,-1,13.5,0,TAU);ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=.9;ctx.stroke();
+      ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(-6.5,-4.5,13,10,2);ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(7,0.5,3,-Math.PI/2,Math.PI/2);ctx.stroke();
+      ctx.strokeStyle='#fef3c7';ctx.lineWidth=.7;
+      ctx.beginPath();ctx.moveTo(-2.5,-7.5);ctx.quadraticCurveTo(-1,-10,-2.5,-11.5);ctx.moveTo(2.5,-7.5);ctx.quadraticCurveTo(4,-10,2.5,-11.5);ctx.stroke();
+    }else if(mat==='omamori'){
+      // Traditional gold-rimmed vertical charm plaque inside brocade
+      ctx.fillStyle='rgba(255,248,225,.95)';ctx.beginPath();ctx.roundRect(-24,-10.5,48,21,3);ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=1.1;ctx.stroke();
+      ctx.fillStyle='#7c2d12';ctx.font='900 10px "Songti SC","PingFang SC",serif';
+      ctx.fillText('逢考必过',0,-1.5,42);
+      ctx.fillStyle='#b45309';ctx.font='700 4.0px sans-serif';
+      ctx.fillText('OMAMORI · 60+',0,6.5,42);
+    }else if(mat==='redbook'){
+      // Golden National-style Certificate Crest
+      ctx.fillStyle='rgba(250,204,21,.16)';ctx.beginPath();ctx.arc(0,-5.5,8.5,0,TAU);ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=.9;ctx.stroke();
       ctx.fillStyle=accent;
-      ctx.font='800 4.6px sans-serif';
-      ctx.fillText('MD · PASS 2027',0,6.2);
-    }else if(style==='coffee'){
-      // Minimalist coffee cup + steam + NIGHT SHIFT
-      ctx.fillStyle=accent;
-      ctx.beginPath();ctx.roundRect(-8,-9,16,12,2.5);ctx.fill();
-      ctx.strokeStyle=accent;ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.arc(8.5,-3,3.6,-Math.PI/2,Math.PI/2);ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      ctx.font='900 8.8px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillText('夜班冰美式',0,9.2);
-    }else if(style==='redbook'){
-      // Golden Certificate Medallion
-      ctx.fillStyle=accent;
-      ctx.beginPath();ctx.arc(0,-6.5,6.8,0,TAU);ctx.fill();
-      ctx.fillStyle='#7f1d1d';
-      ctx.fillRect(-3.6,-7.7,7.2,2.4);ctx.fillRect(-1.2,-10.1,2.4,7.2);
-      ctx.fillStyle=accent;
-      ctx.font='900 10.6px "PingFang SC","Songti SC",serif';
-      ctx.fillText('职称红本',0,6.2);
-      ctx.font='700 3.8px sans-serif';
-      ctx.fillText('QUALIFICATION',0,12.2);
+      ctx.fillRect(-3.6,-6.7,7.2,2.4);ctx.fillRect(-1.2,-9.1,2.4,7.2);
+      ctx.font='900 10.4px "Songti SC","PingFang SC",serif';
+      ctx.fillText('职称红本',0,8.2,54);
     }
     ctx.restore();
   }
 
   ctx.textBaseline='alphabetic';
   if(back){
-    drawMedEmblem(52,34,.82);
-    ctx.fillStyle='rgba(255,255,255,.94)';
+    drawPackEmblem(52,36,.84);
+    ctx.fillStyle=ink;
     ctx.font='750 6.8px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';ctx.textAlign='center';
-    ctx.fillText(tr(kind.name),52,55.5);
-    ctx.fillStyle='rgba(240,248,255,.82)';
+    ctx.fillText(tr(kind.name),52,57);
+    ctx.fillStyle=isLight?'rgba(15,23,42,.72)':'rgba(255,248,230,.8)';
     ctx.font='600 4.0px sans-serif';
-    ctx.fillText(specLine,52,65);
-    ctx.fillText('2027 卫生职称考运加持 · 逢考必过',52,71.5);
-    ctx.fillStyle='rgba(255,255,255,.55)';
+    ctx.fillText(specLine,52,66.5,86);
+    ctx.fillText('2027 卫生职称考运加持 · 逢考必过',52,73,86);
+    ctx.fillStyle=isLight?'rgba(15,23,42,.45)':'rgba(255,255,255,.45)';
     ctx.font='600 3.8px monospace';
-    ctx.fillText('BATCH 2027   PASS 60+   UR READY',52,82);
+    ctx.fillText('BATCH 2027   PASS 60+   UR READY',52,84);
     ctx.textAlign='left';
     return;
   }
 
-  // Front face: Tear notch indicator on top-left inside seal
-  ctx.fillStyle='rgba(255,255,255,.82)';
-  ctx.beginPath();ctx.moveTo(13,12.2);ctx.lineTo(17.5,14.2);ctx.lineTo(13,16.2);ctx.closePath();ctx.fill();
+  // Front face: Tear notch + Top-right card count badge
+  ctx.fillStyle=isLight?rgba(accent,.85):'rgba(255,255,255,.82)';
+  ctx.beginPath();ctx.moveTo(9,13.5);ctx.lineTo(13.5,15.5);ctx.lineTo(9,17.5);ctx.closePath();ctx.fill();
 
-  // Top-right card count spec badge
   const title=tr(kind.name),count=tr(packCards(packKey)+'张');
-  ctx.font='750 5.8px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';const cw=ctx.measureText(count).width+5.5;
-  ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(91.5-cw,13,cw,9,2.2);ctx.fill();
-  ctx.fillStyle='#111827';ctx.textAlign='left';ctx.fillText(count,94.2-cw,19.6);
+  ctx.font='750 5.6px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';const cw=ctx.measureText(count).width+5.5;
+  ctx.fillStyle=isLight?accent:'rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(93-cw,14,cw,8.8,2.4);ctx.fill();
+  ctx.fillStyle=isLight?'#ffffff':'#111827';ctx.textAlign='left';ctx.fillText(count,95.7-cw,20.4);
 
-  // Main medical packaging emblem
-  drawMedEmblem(52,39.5,1.0);
+  // Main emblem
+  drawPackEmblem(52,41,1.0);
 
-  // Sub-tagline with flanking lines
+  // Sub-tagline with auto-fitted flanking lines
   ctx.save();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle=accent;
-  ctx.font='750 4.5px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
-  const sw=Math.min(54,ctx.measureText(subLabel).width);
-  ctx.fillText(subLabel,52,58.2,54);
-  ctx.strokeStyle=rgba(accent,.85);ctx.lineWidth=.55;
-  const gx=Math.max(17,52-sw/2-3.5),gx2=Math.min(87,52+sw/2+3.5);
-  if(gx>16)ctx.beginPath(),ctx.moveTo(15,58.2),ctx.lineTo(gx,58.2),ctx.moveTo(gx2,58.2),ctx.lineTo(89,58.2),ctx.stroke();
+  ctx.fillStyle=isLight?accent:accent;
+  ctx.font='750 4.4px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+  const sw=Math.min(58,ctx.measureText(subLabel).width);
+  ctx.fillText(subLabel,52,59.5,58);
+  ctx.strokeStyle=rgba(accent,.7);ctx.lineWidth=.55;
+  const gx=Math.max(14,52-sw/2-3.5),gx2=Math.min(90,52+sw/2+3.5);
+  if(gx>13)ctx.beginPath(),ctx.moveTo(12,59.5),ctx.lineTo(gx,59.5),ctx.moveTo(gx2,59.5),ctx.lineTo(92,59.5),ctx.stroke();
   ctx.restore();
 
   // Pack name plate
-  const n=[...title].length;let size=n<=4?7.6:n===5?6.8:6.0;
+  const n=[...title].length;let size=n<=4?7.5:n===5?6.8:6.0;
   ctx.font=`750 ${size}px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif`;let tw=ctx.measureText(title).width;
-  while(tw>66&&size>4.5){size*=.92;ctx.font=`750 ${size}px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif`;tw=ctx.measureText(title).width;}
-  ctx.fillStyle='rgba(3,10,28,.62)';ctx.beginPath();ctx.roundRect(52-tw/2-5.5,64.2,tw+11,12,3);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=.45;ctx.stroke();
+  while(tw>68&&size>4.5){size*=.92;ctx.font=`750 ${size}px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif`;tw=ctx.measureText(title).width;}
+  ctx.fillStyle=isLight?'rgba(15,23,42,.82)':'rgba(3,10,28,.64)';
+  ctx.beginPath();ctx.roundRect(52-tw/2-5.5,65.2,tw+11,11.8,3.2);ctx.fill();
+  ctx.strokeStyle=isLight?rgba(accent,.5):'rgba(255,255,255,.45)';ctx.lineWidth=.45;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(title,52,70.4);
+  ctx.fillText(title,52,71.2);
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 
-  // Rarity tier dots along the bottom inside seal
-  paintTierRow(ctx,52,83.8,packTiers(packKey),kind.famous?1.35:.9);
+  // Rarity tier dots along the bottom
+  paintTierRow(ctx,52,85,packTiers(packKey),kind.famous?1.35:.9);
 }
 const PACK_VS=`
 attribute vec3 aP;
@@ -4447,14 +4652,12 @@ uniform mat3 uM;uniform float uTear,uPass,uFly,uAspect,uKappa,uScale;
 varying vec2 vUV;varying float vSide,vTheta;
 const float HH=1.0;const float V0=.122;
 float pillow(vec2 uv){
-  float ix=smoothstep(.092,.21,uv.x)*smoothstep(.908,.79,uv.x);
-  float iy=smoothstep(.092,.21,uv.y)*smoothstep(.908,.79,uv.y);
-  float base=.13*pow(ix*iy,.65);
+  float ix=smoothstep(.045,.18,uv.x)*smoothstep(.955,.82,uv.x);
+  float iy=smoothstep(.055,.18,uv.y)*smoothstep(.945,.82,uv.y);
+  float base=.095*pow(ix*iy,.55);
   vec2 d=(uv-.5)*2.;
-  float r=length(d);
-  float ring=exp(-pow((r-.42)/.12,2.))*.046;
-  float dome=exp(-r*r*4.2)*.024;
-  return base+(ring+dome)*ix*iy+.004;
+  float dome=exp(-dot(d,d)*1.8)*.022;
+  return base+dome*ix*iy+.004;
 }
 void main(){
   vec2 uv=aP.xy;
@@ -4478,36 +4681,29 @@ varying vec2 vUV;varying float vSide,vTheta;
 const float HH=1.0;const float V0=.122;
 float tri(float x){return abs(fract(x)-.5)*2.;}
 float pillow(vec2 uv){
-  float ix=smoothstep(.092,.21,uv.x)*smoothstep(.908,.79,uv.x);
-  float iy=smoothstep(.092,.21,uv.y)*smoothstep(.908,.79,uv.y);
-  float base=.13*pow(ix*iy,.65);
+  float ix=smoothstep(.045,.18,uv.x)*smoothstep(.955,.82,uv.x);
+  float iy=smoothstep(.055,.18,uv.y)*smoothstep(.945,.82,uv.y);
+  float base=.095*pow(ix*iy,.55);
   vec2 d=(uv-.5)*2.;
-  float r=length(d);
-  float ring=exp(-pow((r-.42)/.12,2.))*.046;
-  float dome=exp(-r*r*4.2)*.024;
-  return base+(ring+dome)*ix*iy+.004;
+  float dome=exp(-dot(d,d)*1.8)*.022;
+  return base+dome*ix*iy+.004;
 }
 float height(vec2 uv,float side){
   float h=pillow(uv);
-  float inX=smoothstep(.095,.118,uv.x)*smoothstep(.905,.882,uv.x);
-  float inY=smoothstep(.095,.118,uv.y)*smoothstep(.905,.882,uv.y);
+  float inX=smoothstep(.05,.09,uv.x)*smoothstep(.95,.91,uv.x);
+  float inY=smoothstep(.06,.10,uv.y)*smoothstep(.94,.90,uv.y);
   float innerMask=inX*inY;
-  float seal=1.-innerMask;
-  // 4-sided crimped waffle-dot heat seal
-  h+=seal*.0068*sin(uv.x*260.)*sin(uv.y*260.);
-  // Realistic corner foil crinkles & center creases
+  // Gentle paper/foil micro-crinkles without condom waffle rim
   float cDist=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
-  h+=innerMask*.0048*sin((uv.x+uv.y)*25.+sin((uv.x-uv.y)*13.)*1.4)*exp(-cDist*5.2);
-  h+=innerMask*.0038*sin((uv.x-uv.y)*21.+cos((uv.x+uv.y)*12.)*1.3)*exp(-cDist*5.2);
-  h+=innerMask*.0040*sin(uv.x*9.+uv.y*7.+sin(uv.y*11.)*1.6);
+  h+=innerMask*.0026*sin((uv.x+uv.y)*20.+sin((uv.x-uv.y)*11.)*1.2)*exp(-cDist*4.5);
+  h+=innerMask*.0022*sin(uv.x*8.+uv.y*6.+sin(uv.y*9.)*1.3);
   return h;
 }
 void main(){
   vec2 uv=vUV;
-  // 4-sided serrated zigzag tear edges
-  float zzx=.016*tri(uv.y*28.);
-  float zzy=.016*tri(uv.x*28.);
-  if(uv.x<zzx||uv.x>1.-zzx||uv.y<zzy||uv.y>1.-zzy)discard;
+  // Clean flat sides with subtle top/bottom tear-seal micro-serration (like real sterile pouches & exam bags)
+  float zzy=.010*tri(uv.x*32.);
+  if(uv.x<.006||uv.x>.994||uv.y<zzy||uv.y>1.-zzy)discard;
   float jag=V0+.008*(tri(uv.x*23.7)-.5)+.005*(tri(uv.x*61.3+.3)-.5);
   bool strip=uv.y<jag;
   if(uPass<.5){if(strip&&uv.x<uTear)discard;}else{if(!strip||uv.x>uTear)discard;}
@@ -5650,11 +5846,11 @@ Object.assign(PACK_KINDS, {
   rare:      {name:'绝密真题袋',   groups:null, weights:[0,440,220,52,10],   lon:108, shelf:'blue'},
   gold:      {name:'职称红本金袋', groups:null, weights:[0,0,0,80,20],       lon:108, shelf:'gold'},
   mega:      {name:'十连押题袋',   groups:null, weights:[700,520,200,45,9],  lon:108, shelf:'purple'},
-  nurse:     {name:'主管护师包',   groups:null, weights:[800,520,180,42,7],  lon:108, filter:{faction:'nurse'}, shelf:'normal'},
-  nurseRare: {name:'稀有护师包',   groups:null, weights:[0,420,240,60,12],   lon:108, filter:{faction:'nurse'}, shelf:'blue'},
-  doc:       {name:'临床医师包',   groups:null, weights:[800,520,180,42,7],  lon:108, filter:{faction:'doc'},   shelf:'normal'},
-  docRare:   {name:'主任医师包',   groups:null, weights:[0,420,240,60,12],   lon:108, filter:{faction:'doc'},   shelf:'blue'},
-  subject:   {name:'四科稳过包',   groups:null, weights:[450,480,280,55,10], lon:108, filter:{faction:'subject'}, shelf:'purple'},
+  nurse:     {name:'无菌创可贴',   groups:null, weights:[800,520,180,42,7],  lon:108, filter:{faction:'nurse'}, shelf:'normal'},
+  nurseRare: {name:'3M透明敷贴',   groups:null, weights:[0,420,240,60,12],   lon:108, filter:{faction:'nurse'}, shelf:'blue'},
+  doc:       {name:'无菌手套包',   groups:null, weights:[800,520,180,42,7],  lon:108, filter:{faction:'doc'},   shelf:'normal'},
+  docRare:   {name:'手术级手套',   groups:null, weights:[0,420,240,60,12],   lon:108, filter:{faction:'doc'},   shelf:'blue'},
+  subject:   {name:'四科祈愿御守',   groups:null, weights:[450,480,280,55,10], lon:108, filter:{faction:'subject'}, shelf:'purple'},
   night:     {name:'夜班冰美式',   groups:null, weights:[650,520,180,45,8],  lon:108, filter:{faction:'night'}, shelf:'normal'},
   past:      {name:'考运测算包',   groups:null, weights:[350,420,260,75,14], lon:108},
   namesake:  {name:'考友同缘包',   groups:null, weights:[350,420,260,75,14], lon:108},
